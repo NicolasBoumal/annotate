@@ -72,7 +72,7 @@ export function toolEdges() {
 // relative to the unobstructed viewport, just as when revealing long proofs.
 export function keepPosition(update) {
   const top=toolEdges().top;
-  const anchor=[...document.querySelectorAll('.lecture > .block, .lecture > .writing-space')]
+  const anchor=[...document.querySelectorAll('.lecture :is(.block, .theorem, .onebox, .writing-space, .reading > summary)')]
     .find(el=>el.getBoundingClientRect().bottom>top);
   const before=anchor?.getBoundingClientRect().top;
   const preserve=anchor && before<innerHeight && window.scrollY>0;

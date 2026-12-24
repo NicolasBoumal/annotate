@@ -16,6 +16,7 @@ project:
     - assets/vendor/LICENSE.txt
     - assets/vendor/katex/**
 lang: fr
+filters: [tools/lecture.lua]
 format:
   html:
     minimal: true

@@ -28,10 +28,10 @@ test('left is the default and the placement follows the lecturer across pages',a
   await page.goto('/');
   const body=page.locator('body');
   await expect(body).toHaveAttribute('data-toolbar','left');
-  await page.locator('#introduction .next-lecture').click();
+  await page.locator('#prp-encadrement-integrale').evaluate(el=>el.scrollIntoView());
   const offset=()=>page.evaluate(()=>{
     const top=document.body.dataset.toolbar==='left'?0:document.querySelector('.bar').getBoundingClientRect().bottom;
-    return document.querySelector('#cours-23').getBoundingClientRect().top-top;
+    return document.querySelector('#prp-encadrement-integrale').getBoundingClientRect().top-top;
   });
   const start=await offset();
   await page.click('#marker');

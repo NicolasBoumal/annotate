@@ -1,8 +1,7 @@
 ---
 pagetitle: "Sommes de Darboux · Analyse I"
+annotation-id: integration-darboux
 ---
-
-::::: {#integration-darboux .lecture}
 
 ::: {#introduction .block}
 [Analyse I]{.course} [Chapitre 6 · Intégration]{.chapter}
@@ -61,6 +60,9 @@ $$
 Dessiner le rectangle avant et après l’ajout du point. Sur chacun des deux sous-intervalles, l’infimum ne peut que croître et le supremum ne peut que décroître.
 :::
 
+::::: {.toread-optional}
+## Écart entre les deux sommes
+
 ::: {#question-limite .block .prompt}
 **Question 2** &ensp; Revenons à $f(x)=1/x$. Que vaut la différence entre les deux sommes pour $n$ quelconque ? Que se passe-t-il lorsque $n\to+\infty$ ?
 :::
@@ -69,6 +71,8 @@ Dessiner le rectangle avant et après l’ajout du point. Sur chacun des deux so
 Les termes intermédiaires s’annulent. L’écart vaut $\frac{5}{n}(1-\frac16)=\frac{25}{6n}$. Attention, passer de $n$ à $n+1$ ne donne en général pas un raffinement.
 :::
 
+::: {#calcul-limite .writing-space rows="8"}
+:::
 :::::
 
 [Retour au chapitre 6](index.html){.test-link}

@@ -1,6 +1,6 @@
 # Annotate
 
-A scrolling, pencil-first Quarto lecture. [The main page](index.qmd) covers MATH-100 chapter 6, courses 22 and 23 of 2026, from subdivisions to the second fundamental theorem of calculus. Use the **Cours 23** link to jump to the second lecture. The original [Darboux sums demo](test.qmd) remains at `test.html` with its interactive figure and separate handwriting.
+A scrolling, pencil-first Quarto lecture. [The main page](index.qmd) covers the opening of MATH-100 chapter 6, from subdivisions to the second fundamental theorem of calculus. The original [Darboux sums demo](test.qmd) remains at `test.html` with its interactive figure and separate handwriting.
 
 For design decisions, open questions, deferred features and iPad feedback, see [Development notes](DEVELOPMENT.md). [AGENTS.md](AGENTS.md) explains how to keep that record current.
 
@@ -54,10 +54,13 @@ For offline use, open the HTTPS lecture once, wait for **Cours disponible hors c
 
 ## Write a lesson
 
-Keep a single outer `.lecture` div with a durable ID. Use ordinary Quarto statement IDs (`#def-`, `#lem-`, `#prp-`, `#thm-`, `#cor-`). Quarto generates the titles, numbers and cross-references. Each top-level statement automatically provides an insertion point. Give other insertable blocks and prepared grids their own IDs. Use `.notes` on a div or inline span for instructor material.
+Put a stable `annotation-id` in the YAML header. The [Quarto filter](tools/lecture.lua) generates the outer chapter element. Keep that ID when revising a chapter so the browser can find its annotations.
 
 ```markdown
-:::: {#chapitre-integration .lecture}
+---
+pagetitle: "Chapitre 6 · Intégration"
+annotation-id: chapitre6
+---
 
 ::: {#thm-fondamental}
 ## Premier théorème fondamental
@@ -71,8 +74,22 @@ Soit $f$ continue sur $[a,b]$. …
 Commencer par un dessin.
 :::
 
-::::
+::::: {.toread}
+::: {#exemple-primitive .onebox}
+**Exemple.** Plusieurs primitives d'une même fonction.
+:::
+:::::
+
+::::: {.toread-optional}
+## Un autre exemple
+
+…
+:::::
 ```
+
+Quarto generates the titles, numbers and cross-references for ordinary statement IDs (`#def-`, `#lem-`, `#prp-`, `#thm-`, `#cor-`). These statements, labelled `.onebox` elements and prepared grids automatically offer insertion points. For a plain paragraph or group where you want to insert a grid, use a labelled `.block` div. A box without an ID still displays normally. Give each prepared grid its own durable ID. Use `.notes` on a div or inline span for instructor material.
+
+Required `.toread` material starts expanded with **À lire**. Optional `.toread-optional` material starts collapsed with **Lecture facultative**. Either fence may begin with a `##` heading. Omit it to show only the label. An explicitly marked heading such as `## Exemple {#titre-exemple .block}` also provides an insertion point just inside the reading. Statements and grids can go directly inside either fence. Folding preserves ink, and a link into a closed reading opens it.
 
 [Shared math macros](assets/math-macros.html) are included before each page by [_quarto.yml](_quarto.yml). Add course commands there with KaTeX’s `\gdef` so existing formulas such as `$f \colon [a,b] \to \RR$` can be copied directly. Add new pages to the Quarto render list and the [offline manifest](tools/offline.mjs). Link to rendered `.html` paths in this default Quarto project.
 

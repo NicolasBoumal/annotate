@@ -1,18 +1,15 @@
 ---
 pagetitle: "Chapitre 6 · Intégration · Analyse I"
+annotation-id: chapitre6
 ---
 
-::::: {#chapitre6 .lecture}
-
 ::: {#introduction .block}
-[Analyse I]{.course} [Cours 22]{.chapter} [Cours 23 ↓](#cours-23){.next-lecture}
-
 # Chapitre 6: intégration
 
 *Objectif du chapitre: construire et comprendre l'intégrale de Riemann.*
 :::
 
-::: {#aire-signee .block .onebox}
+::: {#aire-signee .onebox}
 Soit $f \colon [a, b] \to \RR$ [bornée]{.highlight-blue} (avec $a < b$).
 
 Comment définir l'aire (signée) entre le graphe de $f$ et l'axe des abscisses?
@@ -53,7 +50,7 @@ $$
 $$
 :::
 
-::: {#question-raffinement .block .onebox .purple}
+::: {#question-raffinement .onebox .purple}
 **Question.**
 Si on *ajoute* un point à $\sigma$ pour former $\sigma' \supset \sigma$, alors:
 
@@ -71,7 +68,7 @@ Si on *ajoute* un point à $\sigma$ pour former $\sigma' \supset \sigma$, alors:
 ::: {#dessin-raffinement .writing-space rows="8"}
 :::
 
-::: {#bornes-sommes .block .onebox}
+::: {#bornes-sommes .onebox}
 Étant donnée une subdivision $\sigma$ de $[a, b]$, on a:
 :::
 
@@ -211,7 +208,7 @@ et on l'appelle *l'intégrale de $f$ de $a$ à $b$*.
 ::: {#notation-integrale .writing-space rows="5"}
 :::
 
-::: {#conventions-integrale .block .onebox}
+::: {#conventions-integrale .onebox}
 **Conventions.**
 Si $a < b$, on pose
 $$
@@ -222,11 +219,7 @@ $$
 Aussi, pour $a = b$, on définit $\underline S(f) = \overline S(f) = \int f = 0$. [Nécessaire car il n'y a pas de subdivision de $[a, a]$, or $f \colon [a, a] \to \RR$ est continue: on veut qu'elle soit intégrable. On aurait aussi pu (plus haut) définir que $\{a\}$ est l'unique subdivision de $[a, a]$ et dire que son "pas" est nul: cela suffit pour que les conventions ici émergent comme des conséquences. L'avantage d'écrire les conventions ici est qu'elles constituent les conséquences qu'on souhaite avoir, donc autant les écrire explicitement.]{.notes}
 :::
 
-::: {.notes}
-PAUSE en 2026.
-:::
-
-::: {#question-fonction-bornee .block .onebox .purple}
+::: {#question-fonction-bornee .onebox .purple}
 **Question.**
 Est-ce que toutes les fonctions bornées sont intégrables?
 :::
@@ -312,7 +305,7 @@ Ceci étant vrai pour tout $\varepsilon > 0$, les intégrales inférieure et sup
 ::: {#preuve-continuite .writing-space rows="18"}
 :::
 
-[À lire]{.toread}
+::::: {.toread}
 
 ::: {.notes}
 **A propos**:
@@ -335,7 +328,7 @@ $$
 $$
 :::
 
-::: {#preuve-calcul-subdivisions .block .onebox}
+::: {#preuve-calcul-subdivisions .onebox}
 **Preuve pour $f$ continue.**
 Comme $f$ est intégrable, on a pour tout $n$:
 $$
@@ -355,6 +348,8 @@ $$
   0 \leq \highlightpink{\overline S(f, \sigma_n)} - \highlightblue{\underline S(f, \sigma_n)} \leq \varepsilon.
 $$
 :::
+
+:::::
 
 ::: {#proprietes-integrale .block}
 ## Propriétés de l'intégrale
@@ -380,7 +375,7 @@ $$
 
 Pour **l'additivité**, $f + g$ est bornée puisque $f$ et $g$ le sont par intégrabilité.
 Posons $A = \int_a^b f$ et $B = \int_a^b g$.
-Pour tout $\varepsilon > 0$, l'intégrabilité et un raffinement commun donnent une subdivision $\sigma$ telle que (voir @lem-critere-integrabilite-darboux)
+Pour tout $\varepsilon > 0$, l'intégrabilité et un raffinement commun donnent une subdivision $\sigma$ telle que (voir le critère d'intégrabilité de Darboux)
 $$
   \bigl(\overline S(f, \sigma) - \underline S(f, \sigma)\bigr)
   + \bigl(\overline S(g, \sigma) - \underline S(g, \sigma)\bigr) < \varepsilon.
@@ -444,14 +439,6 @@ $$
 ::: {#preuve-modification .writing-space rows="14"}
 :::
 
-::: {.notes}
-Fin cours 22, 2026
-:::
-
-::: {#cours-23 .block}
-[Analyse I]{.course} [Cours 23]{.chapter} [Cours 22 ↑](#introduction){.next-lecture}
-:::
-
 ::: {#prp-encadrement-integrale}
 ## Encadrement
 Si $f \colon [a, b] \to \RR$ est intégrable, alors
@@ -512,13 +499,13 @@ On a bien que $f$ **est intégrable**, d'intégrale $1/2$, mais elle ne prend ja
 ::: {#preuve-moyenne .writing-space rows="12"}
 :::
 
-[À lire]{.toread}
+::::: {.toread}
 
 ::: {#prp-partie-positive-integrable}
 Si $f$ est intégrable sur $[a, b]$, alors $f^+ = \max(f, 0)$ aussi.
 :::
 
-::: {#preuve-partie-positive .block .onebox}
+::: {#preuve-partie-positive .onebox}
 **Preuve.**
 C'est évident si $f$ est continue.
 On prouve le cas général. [Leçon générale: on peut deviner/se remémorer beaucoup des propriétés de l'intégrabilité en pensant aux fonctions continues.]{.notes}
@@ -537,9 +524,11 @@ $$
   0 \leq \overline S(f^+) - \underline S(f^+) \leq \overline S(f^+, \sigma) - \underline S(f^+, \sigma)
   \ \highlightyellow{\leq} \  \overline S(f, \sigma) - \underline S(f, \sigma).
 $$
-Comme $f$ est intégrable, pour tout $\varepsilon > 0$ on peut choisir $\sigma$ tel que le membre de droite est inférieur à $\varepsilon$. [Détails: @lem-critere-integrabilite-darboux]{.notes}
+Comme $f$ est intégrable, pour tout $\varepsilon > 0$ on peut choisir $\sigma$ tel que le membre de droite est inférieur à $\varepsilon$. [Détails: critère d'intégrabilité de Darboux]{.notes}
 Dès lors, $\overline S(f^+) = \underline S(f^+)$, d'où $f^+$ est intégrable.
 :::
+
+:::::
 
 ::: {#cor-parties-max-integrables}
 Si $f$ et $g$ sont intégrables sur $[a, b]$, alors:
@@ -567,7 +556,7 @@ $$
 ::: {#preuve-max .writing-space rows="8"}
 :::
 
-[À lire]{.toread}
+::::: {.toread}
 
 ::: {#thm-chasles}
 ## Relation de Chasles
@@ -579,7 +568,7 @@ $$
 $$
 :::
 
-::: {#preuve-chasles .block .onebox}
+::: {#preuve-chasles .onebox}
 **Idée de preuve.**
 Evident si $c = a$ ou $c = b$.
 Pour $c \in \intervaloo{a}{b}$, considérer des subdivisions dont les sommes de Darboux sont $\varepsilon$-près de l'intégrale, puis former des unions ($\Leftarrow$) ou des restrictions ($\Rightarrow$) de ces subdivisions.
@@ -593,7 +582,7 @@ Pour $c \in \intervaloo{a}{b}$, considérer des subdivisions dont les sommes de 
 Les cas $c = a$ et $c = b$ sont immédiats; supposons $a < c < b$.
 L'intégrabilité sur le segment entier ou sur chacun des deux morceaux implique que $f$ est bornée sur $[a, b]$.
 Pour des subdivisions $\sigma_1$ de $[a, c]$ et $\sigma_2$ de $[c, b]$, notons $L_1, U_1$ et $L_2, U_2$ leurs sommes de Darboux inférieures et supérieures.
-Leur union $\sigma$ donne sur $[a, b]$ les sommes (voir @lem-critere-integrabilite-darboux)
+Leur union $\sigma$ donne sur $[a, b]$ les sommes (voir le critère d'intégrabilité de Darboux)
 $$
   L = L_1 + L_2, \qquad U = U_1 + U_2,
   \qquad U - L = (U_1 - L_1) + (U_2 - L_2).
@@ -612,11 +601,10 @@ Leur différence en valeur absolue est donc inférieure à $\varepsilon$.
 Comme $\varepsilon > 0$ est arbitraire, ils sont égaux.
 :::
 
-[À lire]{.toread}
+:::::
 
-::: {#integration-morceaux .block}
-## Intégration des fonctions continues par morceaux
-:::
+::::: {.toread}
+## Intégration des fonctions continues par morceaux {#integration-morceaux .block}
 
 ::: {.notes}
 Le cas spécial $a = b$ permet d'accepter $f \colon \{a\} \to \RR$ (qui est continue) comme étant continue par morceaux.
@@ -634,11 +622,13 @@ $$
 $$
 :::
 
-::: {#graphe-morceaux .block .onebox}
+::: {#graphe-morceaux .onebox}
 ![](assets/figures/continue-par-morceaux.svg){.diagram fig-alt="Deux morceaux continus avec les valeurs de la fonction aux points de subdivision."}
 :::
 
-[À lire]{.toread}
+:::::
+
+::::: {.toread}
 
 ::: {#prp-integrabilite-par-morceaux}
 Si $f \colon [a, b] \to \RR$ ($a < b$) est continue par morceaux, alors elle est intégrable et
@@ -647,18 +637,20 @@ $$
 $$
 :::
 
-::: {#preuve-integrabilite-morceaux .block .onebox}
+::: {#preuve-integrabilite-morceaux .onebox}
 **Preuve.**
 Sur chaque $[x_{i - 1}, x_i]$, la fonction $f$ coïncide avec la fonction continue $f_i$, sauf éventuellement aux deux extrémités.
 Elle est donc intégrable sur ce segment, avec la même intégrale que $f_i$ (@prp-modification-finie-integrale).
 La relation de Chasles permet de réunir les segments et d'obtenir la formule (@thm-chasles).
 :::
 
-::: {#aires-morceaux .block .onebox}
+::: {#aires-morceaux .onebox}
 
 ![](assets/figures/continue-par-morceaux-integrale.svg){.diagram fig-alt="Les deux intégrales des prolongements continus."}
 
 :::
+
+:::::
 
 ::: {#integration-derivation .block}
 ## Relation entre intégration et dérivation
@@ -671,10 +663,6 @@ $$
   g'(x) = f(x), \qquad \forall x \in I.
 $$
 On dit que $f$ est *primitivable* s'il existe une primitive de $f$.
-:::
-
-::: {.notes}
-PAUSE en 2026.
 :::
 
 ::: {.notes}
@@ -795,7 +783,7 @@ $$
 $$
 :::
 
-::: {#notation-crochet .block .onebox .green}
+::: {#notation-crochet .onebox .green}
 **Notation.**
 On écrira parfois $[g(x)]_a^b$ pour désigner $g(b) - g(a)$.
 :::
@@ -846,47 +834,5 @@ Elles sont égales à $\int_a^b f(x)\,\d x$ puisque $f$ est intégrable, ce qui 
 
 ::: {#preuve-second-tfa .writing-space rows="18"}
 :::
-
-::: {.notes}
-Fin cours 23, 2026.
-:::
-
-:::: {.notes}
-## Complément pour les preuves
-
-::: {#lem-critere-integrabilite-darboux}
-## Critère d'intégrabilité
-Soit $f \colon [a, b] \to \RR$ bornée, avec $a < b$.
-Alors $f$ est intégrable si et seulement si, pour tout $\varepsilon > 0$, il existe une subdivision $\sigma$ de $[a, b]$ telle que
-$$
-  \overline S(f, \sigma) - \underline S(f, \sigma) < \varepsilon.
-$$
-:::
-
-::: {.onebox}
-**Preuve.**
-Supposons $f$ intégrable, et posons $I = \underline S(f) = \overline S(f)$.
-Pour $\varepsilon > 0$, par définition du supremum et de l'infimum, il existe des subdivisions $\sigma_-$ et $\sigma_+$ telles que
-$$
-  \underline S(f, \sigma_-) > I - \frac{\varepsilon}{2},
-  \qquad \overline S(f, \sigma_+) < I + \frac{\varepsilon}{2}.
-$$
-Le raffinement commun $\sigma = \sigma_- \cup \sigma_+$ vérifie donc
-$$
-  \overline S(f, \sigma) - \underline S(f, \sigma)
-  \leq \overline S(f, \sigma_+) - \underline S(f, \sigma_-) < \varepsilon.
-$$
-
-Réciproquement, supposons que l'on puisse choisir une telle subdivision pour tout $\varepsilon > 0$.
-Par le @lem-comparaison-darboux et la définition des intégrales inférieure et supérieure,
-$$
-  0 \leq \overline S(f) - \underline S(f)
-  \leq \overline S(f, \sigma) - \underline S(f, \sigma) < \varepsilon.
-$$
-Comme $\varepsilon > 0$ est arbitraire, $\underline S(f) = \overline S(f)$, donc $f$ est intégrable.
-:::
-::::
-
-:::::
 
 [Page de test · Sommes de Darboux](test.html){.test-link}

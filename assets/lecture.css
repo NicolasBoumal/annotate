@@ -12,9 +12,9 @@ button[aria-pressed=true] { color:var(--blue); background:#e5ecf4 }
 .lecture { width:min(91%,1060px); margin:0 auto; padding:30px 0 42vh; user-select:none; -webkit-user-select:none; -webkit-touch-callout:none }
 p { margin:0 0 .58em }
 p:last-child { margin-bottom:0 }
-.block { display:flow-root }
+.block,.onebox { display:flow-root }
 h1 { margin:.12em 0; font-size:clamp(36px,4.9vw,62px); font-weight:normal; letter-spacing:-.036em; line-height:1.13 }
-#introduction p:first-child, #cours-23 p, .eyebrow { font:700 13px/1.4 var(--ui); text-transform:uppercase; letter-spacing:.115em; color:var(--blue) }
+#introduction p:first-child, .eyebrow { font:700 13px/1.4 var(--ui); text-transform:uppercase; letter-spacing:.115em; color:var(--blue) }
 .chapter { color:#5f7086; font-weight:550; border-left:1px solid #c0cbd8; padding-left:14px; margin-left:9px }
 #introduction p:last-child { color:#465a71 }
 .example { border-block:1px solid var(--rule); display:grid; grid-template-columns:1.03fr 1fr; gap:4%; align-items:center; padding:18px 0 }
@@ -35,10 +35,39 @@ h1 { margin:.12em 0; font-size:clamp(36px,4.9vw,62px); font-weight:normal; lette
 .lecture [id] { scroll-margin-top:calc(var(--bar-height,56px) + var(--bar-gap) + 18px) }
 .lecture h2 { font-size:1.55em; font-weight:normal; letter-spacing:-.02em; line-height:1.2; margin:.45em 0 0 }
 .lecture a,.test-link { color:var(--blue); text-underline-offset:.18em; text-decoration-color:#8caac9 }
-.lecture .next-lecture { float:right }
-#cours-23 { border-top:1px solid var(--rule); padding-top:24px; margin-top:1em }
 .test-link { display:block; width:fit-content; margin:0 auto 2em; font:15px var(--ui) }
-.lecture > p:has(.toread) { text-align:right; font:600 15px var(--ui); color:#526680; margin-bottom:.5em }
+/* A reading is a region. Leave theorem, proof and paper styles intact. */
+.reading {
+  --accent:var(--blue);
+  margin:0 0 1.3em; padding-left:clamp(12px,2vw,24px);
+  border-left:3px solid #a6c4df;
+}
+.toread-optional > .reading { --accent:#57677d; border-left-color:var(--rule) }
+.reading > summary {
+  display:flex; align-items:center; gap:.55em 1em;
+  cursor:pointer; list-style:none; min-height:44px;
+}
+.reading > summary::-webkit-details-marker { display:none }
+.reading > summary:focus-visible { outline:2px solid #6cace3; outline-offset:3px }
+.reading[open] > summary { margin-bottom:.6em }
+.reading > summary::after {
+  content:""; width:9px; height:9px; flex:none; margin:0 12px 0 auto;
+  border:solid var(--accent); border-width:0 2px 2px 0; transform:rotate(-45deg);
+}
+.reading[open] > summary::after { transform:rotate(45deg) }
+.reading-label {
+  display:inline-flex; align-items:center; gap:9px; flex:none;
+  color:var(--accent); font:650 15px/1.3 var(--ui);
+}
+.reading-label::before {
+  content:""; width:21px; height:21px; background:currentColor;
+  mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M12 6Q7 3 2 5V19Q7 17 12 20Q17 17 22 19V5Q17 3 12 6V20' fill='none' stroke='black' stroke-width='1.8' stroke-linejoin='round'/%3E%3C/svg%3E") center/contain no-repeat;
+}
+.reading-title { font-size:1.15em; line-height:1.25 }
+@media(max-width:680px) {
+  .reading > summary { flex-wrap:wrap }
+  .reading-title { order:1; width:100%; font-size:1em }
+}
 .lecture ol,.lecture ul { margin-block:.55em; padding-inline-start:1.5em }
 .lecture li + li { margin-top:.3em }
 .lecture .purple,.lecture .green { border-left:4px solid var(--purple); background:#faf3fc; padding:.75em 1em }
@@ -50,7 +79,6 @@ h1 { margin:.12em 0; font-size:clamp(36px,4.9vw,62px); font-weight:normal; lette
 .diagram.increment { max-width:610px }
 .lecture .notes > :first-child { margin-top:0 }
 .lecture .notes > :last-child { margin-bottom:0 }
-.lecture section.notes .theorem { margin:1em 0; color:var(--ink) }
 .lecture .theorem-title strong { font-weight:inherit }
 .lecture .katex { font-size:1.04em }
 .lecture .math.display { display:block; min-width:0 }

@@ -6,10 +6,15 @@ export const colors = {
 };
 export const widths = {pen:[.065,.105,.155], marker:[.5,.85,1.3]};
 
+// Both the renderer and backup validation must see exactly the same anchors.
+export function authoredBlocks(root) {
+  return root.querySelectorAll(':is(.lecture, details.reading) > :is(.block, .onebox[id], .theorem[id], .writing-space:not(.live))');
+}
+
 export function fresh(root) {
   const spaces = [];
   const ids = new Set();
-  for (const el of root.querySelectorAll(':scope > .block, :scope > .writing-space:not(.live)')) {
+  for (const el of authoredBlocks(root)) {
     if (!el.id || ids.has(el.id)) throw Error('Chaque bloc doit avoir un identifiant unique.');
     ids.add(el.id);
     if (el.matches('.writing-space')) {
@@ -24,7 +29,7 @@ export function fresh(root) {
 // Never try to match strokes to a new block by position or by similar text.
 export function validate(data, root) {
   const template = fresh(root);
-  const known = new Set([...root.querySelectorAll(':scope > .block, :scope > .writing-space:not(.live)')].map(e => e.id));
+  const known = new Set([...authoredBlocks(root)].map(e => e.id));
   const required = new Set(template.authored);
   const seen = new Set();
   const fail = () => { throw Error('Sauvegarde incompatible ou incomplète. Aucune modification.'); };
@@ -33,6 +38,11 @@ export function validate(data, root) {
   // Older demo backups used a hand-labelled lemma before Quarto numbered it.
   if(data.lecture==='integration-darboux') {
     data={...data,spaces:data.spaces.map(s=>s?.after==='lemme-raffinement'?{...s,after:'lem-raffinement'}:s)};
+  }
+  // The retired course divider immediately followed this grid. Preserve
+  // annotations inserted in that gap, in their original order.
+  if(data.lecture==='chapitre6') {
+    data={...data,spaces:data.spaces.map(s=>s?.after==='cours-23'?{...s,after:'preuve-modification'}:s)};
   }
   for (const s of data.spaces) {
     if (!s || seen.has(s.id) || !Number.isInteger(s.rows) || s.rows < 1 || s.rows > 10000 ||

@@ -1,15 +1,41 @@
 import './figure.js';
-import {columns, fresh, validate, openStorage, read, save, download} from './storage.js';
+import {columns, authoredBlocks, fresh, validate, openStorage, read, save, download} from './storage.js';
 import {input, svgNode, paint} from './ink.js';
 import {toolbar,keepPosition} from './toolbar.js';
 
 const root=document.querySelector('.lecture');
 const byId=id=>document.getElementById(id);
 const ui=toolbar();
-// Quarto already gives statements durable IDs. Make them insertion anchors
-// without asking authors to wrap each theorem in an extra Markdown div.
-for(const statement of root.querySelectorAll(':scope > .theorem[id]')) statement.classList.add('block');
-const authored=[...root.querySelectorAll(':scope > .block, :scope > .writing-space')];
+// Put an explicitly labelled reading title's insertion point just inside
+// the fold. A title alone never needs an ID or a writing space.
+for(const title of root.querySelectorAll('summary > .reading-title.block[id]')) {
+  const summary=title.parentElement;
+  summary.id=title.id;
+  summary.classList.add('block');
+  title.removeAttribute('id');
+  title.classList.remove('block');
+}
+const authored=authoredBlocks(root);
+
+// Open the enclosing reading before the browser follows a reference, even
+// for a repeated click on the same fragment or a link into a saved grid.
+function reveal(hash) {
+  if(!hash) return;
+  let target;
+  try { target=byId(decodeURIComponent(hash.slice(1))); } catch { return; }
+  for(let el=target?.closest('details.reading'); el; el=el.parentElement.closest('details.reading')) {
+    el.open=true;
+  }
+  return target;
+}
+root.addEventListener('click',e=>{
+  const link=e.target.closest('a[href^="#"]');
+  if(link) reveal(link.hash);
+});
+function followFragment() {
+  reveal(location.hash)?.scrollIntoView();
+}
+window.addEventListener('hashchange',followFragment);
 let data=fresh(root), db, revision=0, ready=false, pending=null, saving=false;
 let insertMode=false;
 const past=[], future=[];
@@ -150,7 +176,7 @@ function slot(node,anchor,preceding) {
 }
 function arrange() {
   // All insertion handles take zero layout space. Rebuild only the live nodes.
-  root.querySelectorAll(':scope > .slot, :scope > .live').forEach(el=>el.remove());
+  root.querySelectorAll('.slot, .writing-space.live').forEach(el=>el.remove());
   for(const node of authored) {
     if(node.classList.contains('writing-space')) render(space(node.id));
     let cursor=slot(node,node.id,null);
@@ -230,5 +256,6 @@ async function start() {
   ui.buttons.insert.disabled=byId('backup').disabled=byId('restore').disabled=false;
   ready=true;
   root.dataset.ready='true';
+  followFragment();
 }
 start();

@@ -6,14 +6,17 @@ Last reviewed 2026-12-24. See the [README](README.md) for running, teaching with
 
 Teach mathematics live from a single scrolling Quarto chapter on an iPad. Write a proof under its theorem, make space for a student's question, then return to an earlier calculation with the handwriting intact. Interactive figures and polls should fit into that same flow.
 
-The benchmark is the feel of writing in Goodnotes with an Apple Pencil. Test small mathematical symbols, fast strokes and navigation during an explanation before adding more tools. [Chapter 6](index.qmd) covers courses 22 and 23 of MATH-100 in 2026. The original [Darboux demo](test.qmd) exercises the drawing tools and an interactive figure on a shorter page. The original course and its PDF workflow live separately in `../math100-private`.
+The benchmark is the feel of writing in Goodnotes with an Apple Pencil. Test small mathematical symbols, fast strokes and navigation during an explanation before adding more tools. [Chapter 6](index.qmd) currently runs through the second fundamental theorem of calculus. The original [Darboux demo](test.qmd) exercises the drawing tools and an interactive figure on a shorter page. The original course and its PDF workflow live separately in `../math100-private`.
 
 ## Decisions and rationale
 
 | Decision | Why it matters in class |
 | --- | --- |
 | Use ordinary Quarto HTML with local KaTeX and a continuous page. Leave out slide boundaries, page breaks and separate PDF profiles. | The lecturer can scroll from a statement to a proof or a live illustration without changing modes. |
+| Keep class boundaries out of chapter content and navigation. The lecturer can mark a stopping point by hand on a grid. | Pacing changes from year to year. The chapter ID identifies the annotated document across multiple meetings. |
 | Preserve the chapter’s Quarto statement IDs, headings, references, formulas and instructor notes. Style the generated theorem elements with a blue rule, pale fill and square corners. | Quarto handles French statement titles and numbering. The same IDs anchor handwritten work. Shared KaTeX definitions keep the math portable. |
+| Put the stable chapter ID in YAML as `annotation-id`. Recognize labelled Quarto statements and `.onebox` elements as insertion points automatically. | A short source file needs no outer fence or duplicate `.block` class. Grid positions survive changes to the text and statement numbering. |
+| Scope required and optional reading with `.toread` and `.toread-optional` fences. An initial level-two heading supplies an optional title. | The label stays visible even without a title. Required material starts open and optional material starts closed. Both retain ordinary statement styling and handwriting when folded. Links open the relevant reading. |
 | Reserve drawing, erasing and lasso gestures for the Pencil. Fingers pan and pinch. Keep the toolbar pinned to the visible viewport. | Zooming in to write a subscript should leave the tools within reach and the ink undisturbed. Mouse input is opt-in for desktop testing with `?mouse=1`. |
 | Default to a vertical toolbar on the left. Offer the horizontal top layout under **•••** and remember the choice locally across lectures. | This leaves more vertical room for proofs. The left toolbar uses two columns on short screens. Switching placement preserves the reading position and active tool. |
 | Allow both prepared grids in Markdown and spontaneous grids between blocks. Show insertion handles only in insertion mode. Preserve the reading position during layout changes. | The lecturer can make room for an unexpected explanation without permanent controls between paragraphs or a distracting jump. |
@@ -24,17 +27,19 @@ The benchmark is the feel of writing in Goodnotes with an Apple Pencil. Test sma
 
 ## Open questions
 
-1. **Discuss identifiers next.** How should annotations follow edits to a chapter between lectures? The prototype uses explicit Markdown IDs for prepared spaces and blocks. A live space has a random ID, the preceding authored anchor and an order within that gap. Reordering with stable IDs works. A missing required space or live anchor triggers a warning. Consider whether a theorem label plus an ordinal would simplify authoring and what would happen if a new space were inserted before an old one. No migration policy has been agreed. Timestamps currently date backups.
+1. **Labelling practice.** Prefer stable, descriptive labels on statements, prepared grids and other places where writing is likely. A live grid stores the preceding anchor and its own random ID. Open questions include whether to offer authoring assistance for unlabeled material and how to migrate deliberately renamed or removed anchors. Avoid matching by text or position alone.
 2. **Fullscreen.** Keep the button for now. If the iPad gesture issue below makes it unused in class, consider reclaiming the toolbar space.
 3. **Synchronization.** Is manual off-device backup sufficient over a semester? Firestore was one possibility. No provider has been chosen. Any future sync should preserve offline editing and a way to recover independently.
 4. **Instructor privacy.** Is a separate synchronized audience view worth the complexity? Ordinary screen mirroring shows the same pixels. The current notes toggle is a convenience. Anyone with the HTML can read the notes. A genuinely private arrangement would need to keep notes out of the student-facing files.
+5. **Reference previews.** Investigate `crossrefs-hover: true` with Quarto's minimal HTML. Test mouse hover, finger taps and Apple Pencil interaction in Safari and Chrome on iPad. Check that math renders, hidden notes stay hidden, links still open collapsed material and popup dependencies are available offline.
 
 ## Deferred work
 
 - **Annotated document export** is an eventual requirement. Preserve the lecture order, inserted grids and editable stroke samples so a readable document can be produced later. Today's JSON backup is for restoration.
 - **Live polling** should use the existing `../schoen-poll` system. How to display its results in the lecture remains open.
+- **Numbering in optional readings** is low priority. Investigate leaving optional statements unnumbered so moving or removing them cannot renumber the main text. Consider how to refer to them by name. Keep Quarto numbering everywhere for now.
 - **Lasso rotation and resizing** are low priority. Moving within one grid is the agreed scope.
-- **Further chapter conversion** is deferred. The current excerpt stops at the end of course 23. Three notes cite the later Darboux criterion, so its statement and proof appear in an instructor-only appendix. Additional course macros and any future TikZ automation can follow actual lecture needs.
+- **Further chapter conversion** is deferred. When the rest of the chapter is included, restore the three plain-text references to the Darboux criterion as `@lem-critere-integrabilite-darboux`. Keep that lemma at its original location. Additional course macros and any future TikZ automation can follow actual lecture needs.
 
 ## iPad feedback and checks
 
@@ -49,6 +54,7 @@ Before relying on a new build in class, test an offline reload and restore a rec
 
 ## Architecture at a glance
 
+- [Lecture filter](tools/lecture.lua) creates the chapter wrapper from YAML and turns reading fences into native HTML disclosure controls. The storage reader and renderer share the same list of anchors, including those inside folded readings.
 - [Quarto configuration](_quarto.yml) renders [the chapter](index.qmd) and [the demo](test.qmd) to `_site/`. Both use [shared math macros](assets/math-macros.html). The [four SVG diagrams](assets/figures/) were compiled once from the original TikZ with LaTeX and dvisvgm using outlined fonts. The Pages build needs no TeX installation. [Vendor setup](tools/vendor.mjs) supplies local dependencies. [Offline setup](tools/offline.mjs) generates a versioned cache manifest for the [service worker](tools/sw.js). The [Pages workflow](.github/workflows/pages.yml) publishes only the rendered site on pushes to `main`.
 - [Lecture controller](assets/lecture.js) manages authored and live spaces, rendering, undo/redo and saving. [Storage](assets/storage.js) validates format 1 snapshots and checks revisions so a stale tab cannot overwrite newer work. IndexedDB holds one current document per lecture ID, browser and origin. History, selections and visibility of notes are temporary.
 - [Ink](assets/ink.js) processes pointer samples. A stroke stores tool, color, width and `[x, y, pressure, elapsedMilliseconds]` samples in a grid 44 squares wide. Smoothing and perfect-freehand produce SVG outlines from those samples. [Lasso](assets/lasso.js) tests painted outlines, previews translations and commits a group edit on release.
