@@ -34,7 +34,8 @@ Open `http://192.168.1.23:8000/` on the iPad with the same substitution. This ex
 
 ## Teach
 
-- The toolbar stays at the top of the visible screen while you pinch and pan. The four corners next to ••• toggle **Plein écran** in browsers that support it. Use the same button to exit.
+- The toolbar starts vertically on the left. Choose **••• → Placer la barre en haut** for a horizontal layout or **••• → Placer la barre à gauche** to switch back. The browser remembers the choice across lectures. The toolbar stays in view while you pinch and pan. Short windows use two columns on the left.
+- The four corners next to ••• toggle **Plein écran** in browsers that support it. Use the same button to exit.
   - In Safari and Chrome on iPad, pinching to zoom can unexpectedly exit fullscreen. The toolbar also works in ordinary browser mode.
 - Write on a grid with the pen or highlighter. Fingers should pan and pinch. The eraser removes whole strokes. The two arrows undo and redo changes across the chapter.
 - Choose **Lasso** between the eraser and laser. Trace a freehand loop with the Pencil. Any ink inside selects that entire stroke, including dots and highlights. Drag inside the loop or on any selected stroke to move the group within the grid. Tap the selection for **Supprimer** and color choices. Mixed selections have separate pen and highlighter palettes. Each move, color change or deletion takes one undo. Tap elsewhere with the Pencil or switch tools to deselect.

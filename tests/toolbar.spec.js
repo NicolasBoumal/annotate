@@ -24,25 +24,59 @@ test('fullscreen follows the browser and preserves annotations',async({page})=>{
   await expect(grid.locator('path')).toHaveCount(1);
 });
 
-test('toolbar and options fit the screen in both orientations',async({page})=>{
+test('left is the default and the placement follows the lecturer across pages',async({page})=>{
+  await page.goto('/');
+  const body=page.locator('body');
+  await expect(body).toHaveAttribute('data-toolbar','left');
+  await page.locator('#introduction .next-lecture').click();
+  const offset=()=>page.evaluate(()=>{
+    const top=document.body.dataset.toolbar==='left'?0:document.querySelector('.bar').getBoundingClientRect().bottom;
+    return document.querySelector('#cours-23').getBoundingClientRect().top-top;
+  });
+  const start=await offset();
+  await page.click('#marker');
+  await page.click('#more');
+  await page.getByRole('button',{name:'Placer la barre en haut'}).click();
+  await expect(body).toHaveAttribute('data-toolbar','top');
+  await expect(page.locator('#marker')).toHaveAttribute('aria-pressed','true');
+  expect(Math.abs(await offset()-start)).toBeLessThan(2);
   await page.goto('/test.html');
-  const bar=page.locator('.bar');
-  await expect(bar).toBeVisible();
-  for(const [width,height] of [[1024,768],[768,1024],[390,844],[320,568],[844,390]]) {
-    await page.setViewportSize({width,height});
-    await page.evaluate(()=>window.scrollTo(0,0));
-    await expect.poll(()=>page.evaluate(()=>{
-      const r=document.querySelector('.bar').getBoundingClientRect();
-      return r.top>=0 && r.bottom<=document.querySelector('#introduction').getBoundingClientRect().top &&
-        r.left>=0 && r.right<=innerWidth && r.height<110;
-    })).toBe(true);
-    await page.evaluate(()=>window.scrollTo(0,500));
-    await page.locator('#more').click();
-    const menu=await page.locator('.menu').boundingBox();
-    expect(menu.x).toBeGreaterThanOrEqual(0);
-    expect(menu.x+menu.width).toBeLessThanOrEqual(width+1);
-    expect(menu.y+menu.height).toBeLessThanOrEqual(height+1);
-    await page.locator('#more').click();
-    expect((await bar.boundingBox()).y).toBeCloseTo(10,0);
-  }
+  await expect(body).toHaveAttribute('data-toolbar','top');
+  await page.click('#more');
+  await page.getByRole('button',{name:'Placer la barre à gauche'}).click();
+  await page.reload();
+  await expect(body).toHaveAttribute('data-toolbar','left');
 });
+
+for(const side of ['left','top']) {
+  test(side+' toolbar and menu fit in portrait, landscape and short windows',async({page})=>{
+    await page.goto('/test.html');
+    if(side==='top') { await page.click('#more'); await page.click('#placement'); }
+    await expect(page.locator('body')).toHaveAttribute('data-toolbar',side);
+    for(const [width,height] of [[1024,768],[768,1024],[390,844],[320,568],[844,390],[568,320]]) {
+      await page.setViewportSize({width,height});
+      await page.evaluate(()=>window.scrollTo(0,0));
+      await expect.poll(()=>page.evaluate(side=>{
+        const bar=document.querySelector('.bar'), b=bar.getBoundingClientRect();
+        const intro=document.querySelector('#introduction').getBoundingClientRect();
+        const buttons=[...bar.querySelectorAll('.group button:not([hidden])')];
+        return b.left>=0 && b.top>=0 && b.bottom<=innerHeight+1 && b.right<=innerWidth+1 &&
+          (side==='left'?b.right<=intro.left && b.width<110:b.bottom<=intro.top && b.height<110) &&
+          buttons.every(button=>{
+            const r=button.getBoundingClientRect();
+            return r.width>0 && r.height>0 && r.top>=b.top && r.bottom<=b.bottom && r.left>=b.left && r.right<=b.right;
+          });
+      },side),width+' x '+height).toBe(true);
+      await page.evaluate(()=>window.scrollTo(0,500));
+      await page.click('#more');
+      const menu=await page.locator('.menu').boundingBox();
+      const bar=await page.locator('.bar').boundingBox();
+      expect(menu.x).toBeGreaterThanOrEqual(side==='left'?bar.x+bar.width:0);
+      expect(menu.x+menu.width).toBeLessThanOrEqual(width+1);
+      expect(menu.y).toBeGreaterThanOrEqual(side==='top'?bar.y+bar.height:0);
+      expect(menu.y+menu.height).toBeLessThanOrEqual(height+1);
+      await page.click('#more');
+      expect(side==='left'?bar.x:bar.y).toBeCloseTo(10,0);
+    }
+  });
+}

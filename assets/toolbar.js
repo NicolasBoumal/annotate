@@ -53,16 +53,60 @@ function fullscreenControl(button, message) {
   sync();
 }
 
+const placementKey='annotate.toolbar';
+function placement() {
+  try { return localStorage.getItem(placementKey)==='top'?'top':'left'; }
+  catch { return 'left'; }
+}
+
+// Edges in client coordinates, including when the visual viewport is zoomed.
+export function toolEdges() {
+  const box=document.querySelector('.bar').getBoundingClientRect();
+  const view=window.visualViewport;
+  return document.body.dataset.toolbar==='left'
+    ? {left:box.right,top:view?.offsetTop||0}
+    : {left:view?.offsetLeft||0,top:box.bottom};
+}
+
+// Switching sides reflows the whole chapter. Anchor the first visible block
+// relative to the unobstructed viewport, just as when revealing long proofs.
+export function keepPosition(update) {
+  const top=toolEdges().top;
+  const anchor=[...document.querySelectorAll('.lecture > .block, .lecture > .writing-space')]
+    .find(el=>el.getBoundingClientRect().bottom>top);
+  const before=anchor?.getBoundingClientRect().top;
+  const preserve=anchor && before<innerHeight && window.scrollY>0;
+  update();
+  if(preserve) window.scrollBy(0,anchor.getBoundingClientRect().top-before+top-toolEdges().top);
+}
+
 function pinTools(bar,notice) {
   const layer=document.createElement('div');
   layer.className='screen-tools';
   layer.append(bar,notice);
   document.body.prepend(layer);
 
-  // Reserve the toolbar's unscaled height only at the start of the lesson.
-  new ResizeObserver(()=>{
-    document.body.style.setProperty('--bar-height',bar.offsetHeight+'px');
-  }).observe(bar);
+  const toggle=bar.querySelector('#placement');
+  function reserve() {
+    const left=document.body.dataset.toolbar==='left';
+    document.body.style.setProperty('--bar-height',(left?0:bar.offsetHeight)+'px');
+    document.body.style.setProperty('--bar-width',(left?bar.offsetWidth:0)+'px');
+  }
+  function dock(side) {
+    document.body.dataset.toolbar=side;
+    toggle.textContent=side==='left'?'Placer la barre en haut':'Placer la barre à gauche';
+    reserve();
+  }
+  dock(placement());
+  new ResizeObserver(reserve).observe(bar);
+  toggle.onclick=()=>{
+    bar.querySelector('.menu').hidden=true;
+    const side=document.body.dataset.toolbar==='left'?'top':'left';
+    keepPosition(()=>dock(side));
+    try { localStorage.setItem(placementKey,side); }
+    catch { /* The switch still works when browser storage is disabled. */ }
+    bar.querySelector('#more').focus({preventScroll:true});
+  };
 
   // Fixed positioning follows the layout viewport. During pinch zoom, the
   // visible viewport can move inside it even when the document doesn't scroll.
@@ -102,7 +146,8 @@ export function toolbar() {
   group('insert','fullscreen','more');
   const menu=document.createElement('div');
   menu.className='menu'; menu.hidden=true;
-  menu.innerHTML='<button id="backup">Exporter une sauvegarde</button>'+
+  menu.innerHTML='<button id="placement"></button><hr>'+
+    '<button id="backup">Exporter une sauvegarde</button>'+
     '<button id="restore">Importer une sauvegarde…</button>'+
     '<input type="file" id="file" accept=".json,application/json" hidden>'+
     '<button id="notes" aria-pressed="false">Afficher les notes</button>'+

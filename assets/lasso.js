@@ -1,5 +1,5 @@
 import {columns, colors} from './storage.js';
-import {labels} from './toolbar.js';
+import {labels,toolEdges} from './toolbar.js';
 
 // Test the painted outline, including the sides of thick strokes and curves
 // between Pencil samples. Only rasterize overlapping boxes, on release. Tiling
@@ -69,7 +69,8 @@ function quickMenu() {
     menu.hidden=false;
     const rect=layer.getBoundingClientRect(), scale=window.visualViewport?.scale||1;
     const x=(e.clientX-rect.left)*scale, y=(e.clientY-rect.top)*scale;
-    const top=(layer.querySelector('.bar').getBoundingClientRect().bottom-rect.top)*scale+6;
+    const edges=toolEdges();
+    const top=(edges.top-rect.top)*scale+6, left=(edges.left-rect.left)*scale+6;
     // Prefer a gap above or below the selected ink. For very tall
     // selections keep the actions close to the tap.
     let first=y, last=y;
@@ -80,7 +81,7 @@ function quickMenu() {
     }
     const above=Math.max(first,y-90)-menu.offsetHeight-16;
     const below=Math.min(last,y+90)+16;
-    menu.style.left=Math.max(6,Math.min(x-menu.offsetWidth/2,layer.clientWidth-menu.offsetWidth-6))+'px';
+    menu.style.left=Math.max(left,Math.min(x-menu.offsetWidth/2,layer.clientWidth-menu.offsetWidth-6))+'px';
     menu.style.top=Math.max(top,Math.min(above>=top?above:below,layer.clientHeight-menu.offsetHeight-6))+'px';
   }
   return {show,hide};

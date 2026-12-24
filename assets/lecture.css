@@ -57,7 +57,12 @@ h1 { margin:.12em 0; font-size:clamp(36px,4.9vw,62px); font-weight:normal; lette
 .lecture .katex-display { margin:0; padding:.35em 0; overflow-x:auto; overflow-y:hidden }
 .lecture .katex-display > .katex { min-width:max-content }
 .bar, .space-controls, .menu, .slot, .notice, .selection-menu { font:15px var(--ui); user-select:none; -webkit-user-select:none; -webkit-touch-callout:none }
-body:has(.screen-tools) { padding-top:calc(var(--bar-gap) + var(--bar-height,56px)) }
+body[data-toolbar=top] { padding-top:calc(var(--bar-gap) + var(--bar-height,56px)) }
+body[data-toolbar=left] {
+  --left-gap:max(10px,env(safe-area-inset-left));
+  --rail:calc(var(--left-gap) + var(--bar-width,56px));
+  padding-left:var(--rail);
+}
 .screen-tools {
   position:fixed; inset:0 auto auto 0; width:100%; height:100%; z-index:12;
   pointer-events:none; transform-origin:top left;
@@ -127,6 +132,44 @@ body[data-tool=lasso] .paper { cursor:crosshair }
   #introduction p:first-child { font-size:11px }
   .lecture .katex-display { font-size:.84em }
   .slot { height:32px }
+}
+/* The pinned layer tracks the visual viewport in unzoomed screen pixels.
+   Size the vertical controls from its usable height, including after rotation. */
+body[data-toolbar=left] .screen-tools {
+  display:flex; align-items:center; container-type:size;
+  padding-left:var(--left-gap); padding-bottom:max(10px,env(safe-area-inset-bottom));
+}
+body[data-toolbar=left] .lecture { width:min(calc(100% - clamp(24px,4vw,48px)),1060px) }
+body[data-toolbar=left] .bar {
+  --cell:min(44px,calc((100cqh - 53px) / 18));
+  flex-flow:column nowrap; width:auto; margin:0;
+}
+body[data-toolbar=left] .group { flex-direction:column; order:0; flex:none }
+body[data-toolbar=left] .group button { width:44px; height:var(--cell) }
+body[data-toolbar=left] .group+.group { padding:5px 0 0; margin:5px 0 0 }
+body[data-toolbar=left] .group+.group::before { display:block; top:0; left:auto; width:25px; height:1px }
+body[data-toolbar=left] .menu {
+  inset:auto auto 0 calc(100% + 8px);
+  width:min(315px,calc(100vw - var(--rail) - 18px - env(safe-area-inset-right)));
+  max-height:100%;
+}
+body[data-toolbar=left] .selection-menu { width:min(308px,calc(100% - var(--rail) - 14px)) }
+body[data-toolbar=left] .notice { left:calc(50% + var(--rail)/2); max-width:calc(100% - var(--rail) - 16px) }
+@container (height < 650px) {
+  /* Put colors and widths alongside the tools on short displays. */
+  body[data-toolbar=left] .bar {
+    --cell:min(44px,calc((100cqh - 34px) / 10));
+    flex-wrap:wrap; height:calc(10 * var(--cell) + 32px); width:104px;
+    column-gap:4px;
+  }
+  body[data-toolbar=left] .group:nth-child(3),
+  body[data-toolbar=left] .group:nth-child(4) { order:1 }
+  body[data-toolbar=left] .group:nth-child(3) { padding:0; margin:0 }
+  body[data-toolbar=left] .group:nth-child(3)::before { display:none }
+}
+@container (height < 380px) {
+  body[data-toolbar=left] .group .color span { width:18px; height:18px }
+  body[data-toolbar=left] .group svg { width:20px; height:20px }
 }
 @media(min-resolution:2dppx) {
   .paper { background-image:linear-gradient(to right,#d4d4d4 .5px,transparent .5px),linear-gradient(to bottom,#d4d4d4 .5px,transparent .5px) }

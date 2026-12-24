@@ -1,7 +1,7 @@
 import './figure.js';
 import {columns, fresh, validate, openStorage, read, save, download} from './storage.js';
 import {input, svgNode, paint} from './ink.js';
-import {toolbar} from './toolbar.js';
+import {toolbar,keepPosition} from './toolbar.js';
 
 const root=document.querySelector('.lecture');
 const byId=id=>document.getElementById(id);
@@ -169,14 +169,8 @@ const ink=input({
 });
 ui.buttons.insert.onclick=()=>insertion(!insertMode);
 byId('notes').onclick=e=>{
-  // Revealing the preceding proofs can add many screens of material.
-  // Keep the first visible statement or grid at the same reading position.
-  const top=ui.buttons.more.closest('.bar').getBoundingClientRect().bottom;
-  const anchor=[...root.querySelectorAll(':scope > .block, :scope > .writing-space')]
-    .find(el=>el.getBoundingClientRect().bottom>top);
-  const before=anchor?.getBoundingClientRect().top;
-  const show=root.classList.toggle('show-notes');
-  if(anchor && before<innerHeight) window.scrollBy(0,anchor.getBoundingClientRect().top-before);
+  keepPosition(()=>root.classList.toggle('show-notes'));
+  const show=root.classList.contains('show-notes');
   e.currentTarget.setAttribute('aria-pressed',String(show));
   e.currentTarget.textContent=show?'Masquer les notes':'Afficher les notes';
   ui.menu.hidden=true;
