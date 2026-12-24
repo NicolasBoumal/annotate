@@ -1,7 +1,7 @@
 project:
   type: default
   output-dir: _site
-  render: [index.qmd]
+  render: [index.qmd, test.qmd]
   pre-render: node tools/vendor.mjs
   post-render: node tools/offline.mjs
   resources:
@@ -9,6 +9,7 @@ project:
     - assets/toolbar.js
     - assets/storage.js
     - assets/figure.js
+    - assets/figures/*.svg
     - assets/ink.js
     - assets/lasso.js
     - assets/vendor/freehand.js
@@ -25,6 +26,7 @@ format:
     section-divs: false
     anchor-sections: false
     css: assets/lecture.css
+    include-before-body: assets/math-macros.html
     include-after-body:
       text: |
         <script type="module" src="assets/lecture.js"></script>

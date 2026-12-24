@@ -6,13 +6,14 @@ Last reviewed 2026-12-24. See the [README](README.md) for running, teaching with
 
 Teach mathematics live from a single scrolling Quarto chapter on an iPad. Write a proof under its theorem, make space for a student's question, then return to an earlier calculation with the handwriting intact. Interactive figures and polls should fit into that same flow.
 
-The benchmark is the feel of writing in Goodnotes with an Apple Pencil. Test small mathematical symbols, fast strokes and navigation during an explanation before adding more tools. The French Darboux sums lesson in [index.qmd](index.qmd) is a short test case from MATH-100. The original course and its PDF workflow live separately in `../math100-private`.
+The benchmark is the feel of writing in Goodnotes with an Apple Pencil. Test small mathematical symbols, fast strokes and navigation during an explanation before adding more tools. [Chapter 6](index.qmd) covers courses 22 and 23 of MATH-100 in 2026. The original [Darboux demo](test.qmd) exercises the drawing tools and an interactive figure on a shorter page. The original course and its PDF workflow live separately in `../math100-private`.
 
 ## Decisions and rationale
 
 | Decision | Why it matters in class |
 | --- | --- |
 | Use ordinary Quarto HTML with local KaTeX and a continuous page. Leave out slide boundaries, page breaks and separate PDF profiles. | The lecturer can scroll from a statement to a proof or a live illustration without changing modes. |
+| Preserve the chapter’s Quarto statement IDs, headings, references, formulas and instructor notes. Style the generated theorem elements with a blue rule, pale fill and square corners. | Quarto handles French statement titles and numbering. The same IDs anchor handwritten work. Shared KaTeX definitions keep the math portable. |
 | Reserve drawing, erasing and lasso gestures for the Pencil. Fingers pan and pinch. Keep the toolbar pinned to the visible viewport. | Zooming in to write a subscript should leave the tools within reach and the ink undisturbed. Mouse input is opt-in for desktop testing with `?mouse=1`. |
 | Allow both prepared grids in Markdown and spontaneous grids between blocks. Show insertion handles only in insertion mode. Preserve the reading position during layout changes. | The lecturer can make room for an unexpected explanation without permanent controls between paragraphs or a distracting jump. |
 | Match the course grid and familiar pen and highlighter palettes. Draw the grid in CSS, independently of the ink. Only remove empty rows. | Writing stays aligned as the view changes. Shortening a grid cannot hide or discard handwriting. |
@@ -32,7 +33,7 @@ The benchmark is the feel of writing in Goodnotes with an Apple Pencil. Test sma
 - **Annotated document export** is an eventual requirement. Preserve the lecture order, inserted grids and editable stroke samples so a readable document can be produced later. Today's JSON backup is for restoration.
 - **Live polling** should use the existing `../schoen-poll` system. How to display its results in the lecture remains open.
 - **Lasso rotation and resizing** are low priority. Moving within one grid is the agreed scope.
-- **Broader course conversion** can wait until the writing experience is convincing. Address custom macros, TikZ figures and LaTeX layouts as real lessons require them.
+- **Further chapter conversion** is deferred. The current excerpt stops at the end of course 23. Three notes cite the later Darboux criterion, so its statement and proof appear in an instructor-only appendix. Additional course macros and any future TikZ automation can follow actual lecture needs.
 
 ## iPad feedback and checks
 
@@ -47,8 +48,9 @@ Before relying on a new build in class, test an offline reload and restore a rec
 
 ## Architecture at a glance
 
-- [Quarto configuration](_quarto.yml) renders [the lesson](index.qmd) to `_site/`. [Vendor setup](tools/vendor.mjs) supplies local dependencies. [Offline setup](tools/offline.mjs) generates a versioned cache manifest for the [service worker](tools/sw.js). The [Pages workflow](.github/workflows/pages.yml) publishes only the rendered site on pushes to `main`.
+- [Quarto configuration](_quarto.yml) renders [the chapter](index.qmd) and [the demo](test.qmd) to `_site/`. Both use [shared math macros](assets/math-macros.html). The [four SVG diagrams](assets/figures/) were compiled once from the original TikZ with LaTeX and dvisvgm using outlined fonts. The Pages build needs no TeX installation. [Vendor setup](tools/vendor.mjs) supplies local dependencies. [Offline setup](tools/offline.mjs) generates a versioned cache manifest for the [service worker](tools/sw.js). The [Pages workflow](.github/workflows/pages.yml) publishes only the rendered site on pushes to `main`.
 - [Lecture controller](assets/lecture.js) manages authored and live spaces, rendering, undo/redo and saving. [Storage](assets/storage.js) validates format 1 snapshots and checks revisions so a stale tab cannot overwrite newer work. IndexedDB holds one current document per lecture ID, browser and origin. History, selections and visibility of notes are temporary.
 - [Ink](assets/ink.js) processes pointer samples. A stroke stores tool, color, width and `[x, y, pressure, elapsedMilliseconds]` samples in a grid 44 squares wide. Smoothing and perfect-freehand produce SVG outlines from those samples. [Lasso](assets/lasso.js) tests painted outlines, previews translations and commits a group edit on release.
+- [The demo](test.qmd) retains its original lecture and grid IDs. The storage reader maps the old `lemme-raffinement` anchor to Quarto’s `lem-raffinement` so live grids from older backups stay attached.
 - [Toolbar](assets/toolbar.js) handles tool choice and viewport positioning. [Styles](assets/lecture.css) define the grid and layout. [Interactive figure](assets/figure.js) provides a working example of controls that coexist with Pencil input.
 - [Browser tests](tests/) cover Chrome and Playwright WebKit. See [test setup](README.md#browser-checks). Desktop automation cannot establish physical Pencil latency or palm rejection.

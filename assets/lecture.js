@@ -6,6 +6,9 @@ import {toolbar} from './toolbar.js';
 const root=document.querySelector('.lecture');
 const byId=id=>document.getElementById(id);
 const ui=toolbar();
+// Quarto already gives statements durable IDs. Make them insertion anchors
+// without asking authors to wrap each theorem in an extra Markdown div.
+for(const statement of root.querySelectorAll(':scope > .theorem[id]')) statement.classList.add('block');
 const authored=[...root.querySelectorAll(':scope > .block, :scope > .writing-space')];
 let data=fresh(root), db, revision=0, ready=false, pending=null, saving=false;
 let insertMode=false;
@@ -166,7 +169,14 @@ const ink=input({
 });
 ui.buttons.insert.onclick=()=>insertion(!insertMode);
 byId('notes').onclick=e=>{
+  // Revealing the preceding proofs can add many screens of material.
+  // Keep the first visible statement or grid at the same reading position.
+  const top=ui.buttons.more.closest('.bar').getBoundingClientRect().bottom;
+  const anchor=[...root.querySelectorAll(':scope > .block, :scope > .writing-space')]
+    .find(el=>el.getBoundingClientRect().bottom>top);
+  const before=anchor?.getBoundingClientRect().top;
   const show=root.classList.toggle('show-notes');
+  if(anchor && before<innerHeight) window.scrollBy(0,anchor.getBoundingClientRect().top-before);
   e.currentTarget.setAttribute('aria-pressed',String(show));
   e.currentTarget.textContent=show?'Masquer les notes':'Afficher les notes';
   ui.menu.hidden=true;

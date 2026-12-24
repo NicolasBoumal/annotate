@@ -30,6 +30,10 @@ export function validate(data, root) {
   const fail = () => { throw Error('Sauvegarde incompatible ou incomplète. Aucune modification.'); };
   if (data?.version !== 1 || data.columns !== columns || data.lecture !== root.id ||
       !Array.isArray(data.spaces) || !Array.isArray(data.authored)) fail();
+  // Older demo backups used a hand-labelled lemma before Quarto numbered it.
+  if(data.lecture==='integration-darboux') {
+    data={...data,spaces:data.spaces.map(s=>s?.after==='lemme-raffinement'?{...s,after:'lem-raffinement'}:s)};
+  }
   for (const s of data.spaces) {
     if (!s || seen.has(s.id) || !Number.isInteger(s.rows) || s.rows < 1 || s.rows > 10000 ||
         !Array.isArray(s.strokes)) fail();

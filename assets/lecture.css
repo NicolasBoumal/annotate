@@ -6,19 +6,20 @@ button { cursor:pointer; padding:0; color:inherit; background:none; border:0; to
 button:focus-visible { outline:3px solid #6cace3; outline-offset:1px }
 button:disabled { opacity:.28; cursor:default }
 button[aria-pressed=true] { color:var(--blue); background:#e5ecf4 }
-[hidden],.instructor { display:none !important }
-.lecture.show-notes .instructor { display:block !important; color:#692872; font:17px/1.5 var(--ui); padding:15px 20px; margin:24px 0; background:#faf3fc; border-left:3px solid #82218b }
+[hidden],.instructor,.lecture .notes { display:none !important }
+.lecture.show-notes span.notes { display:inline !important; color:#692872; font:.8em/1.5 var(--ui); background:#faf3fc; overflow-wrap:anywhere }
+.lecture.show-notes :is(.instructor,.notes:not(span)) { display:block !important; color:#692872; font:17px/1.5 var(--ui); padding:15px 20px; margin:24px 0; background:#faf3fc; border-left:3px solid #82218b }
 .lecture { width:min(91%,1060px); margin:0 auto; padding:30px 0 42vh; user-select:none; -webkit-user-select:none; -webkit-touch-callout:none }
 p { margin:0 0 .58em }
 p:last-child { margin-bottom:0 }
 .block { display:flow-root }
 h1 { margin:.12em 0; font-size:clamp(36px,4.9vw,62px); font-weight:normal; letter-spacing:-.036em; line-height:1.13 }
-#introduction p:first-child, .eyebrow { font:700 13px/1.4 var(--ui); text-transform:uppercase; letter-spacing:.115em; color:var(--blue) }
+#introduction p:first-child, #cours-23 p, .eyebrow { font:700 13px/1.4 var(--ui); text-transform:uppercase; letter-spacing:.115em; color:var(--blue) }
 .chapter { color:#5f7086; font-weight:550; border-left:1px solid #c0cbd8; padding-left:14px; margin-left:9px }
 #introduction p:last-child { color:#465a71 }
 .example { border-block:1px solid var(--rule); display:grid; grid-template-columns:1.03fr 1fr; gap:4%; align-items:center; padding:18px 0 }
 .statement { font-size:.94em }
-.statement p:first-child, .theorem p:first-child { font-size:0; margin-bottom:12px }
+.statement p:first-child { font-size:0; margin-bottom:12px }
 .statement label,.statement output { font:600 15px var(--ui); color:#40526a }
 .statement p:last-of-type { margin-bottom:0; line-height:1 }
 .statement output { display:inline-block; min-width:2ch; text-align:center; font-size:18px; color:var(--blue) }
@@ -29,8 +30,30 @@ h1 { margin:.12em 0; font-size:clamp(36px,4.9vw,62px); font-weight:normal; lette
 .lower,.upper { padding:0 .09em; background:linear-gradient(transparent 50%,#91cdff99 50% 91%,transparent 91%); white-space:nowrap }
 .upper { background:linear-gradient(transparent 50%,#ffc3ea 50% 91%,transparent 91%) }
 .prompt strong { font:650 .83em var(--ui); color:var(--purple); white-space:nowrap }
-.theorem { border-left:4px solid var(--blue); background:#f0f5fb; padding:22px 26px; border-radius:3px }
+.theorem { border-left:4px solid var(--blue); background:#f0f5fb; padding:22px 26px }
+.theorem-title { display:block; font:700 clamp(14px,1.52vw,17px)/1.45 var(--ui); letter-spacing:.075em; text-transform:uppercase; color:var(--blue); margin-bottom:.65em }
+.lecture [id] { scroll-margin-top:calc(var(--bar-height,56px) + var(--bar-gap) + 18px) }
+.lecture h2 { font-size:1.55em; font-weight:normal; letter-spacing:-.02em; line-height:1.2; margin:.45em 0 0 }
+.lecture a,.test-link { color:var(--blue); text-underline-offset:.18em; text-decoration-color:#8caac9 }
+.lecture .next-lecture { float:right }
+#cours-23 { border-top:1px solid var(--rule); padding-top:24px; margin-top:1em }
+.test-link { display:block; width:fit-content; margin:0 auto 2em; font:15px var(--ui) }
+.lecture > p:has(.toread) { text-align:right; font:600 15px var(--ui); color:#526680; margin-bottom:.5em }
+.lecture ol,.lecture ul { margin-block:.55em; padding-inline-start:1.5em }
+.lecture li + li { margin-top:.3em }
+.lecture .purple,.lecture .green { border-left:4px solid var(--purple); background:#faf3fc; padding:.75em 1em }
+.purple strong { color:var(--purple) }
+.lecture .green { border-color:#007355; background:#edf7f3 }
+.green strong { color:#007355 }
+.highlight-blue { background:linear-gradient(transparent 48%,#91cdff99 48% 93%,transparent 93%) }
+.diagram { display:block; width:100%; max-width:950px; margin:0 auto }
+.diagram.increment { max-width:610px }
+.lecture .notes > :first-child { margin-top:0 }
+.lecture .notes > :last-child { margin-bottom:0 }
+.lecture section.notes .theorem { margin:1em 0; color:var(--ink) }
+.lecture .theorem-title strong { font-weight:inherit }
 .lecture .katex { font-size:1.04em }
+.lecture .math.display { display:block; min-width:0 }
 .lecture .katex-display { margin:0; padding:.35em 0; overflow-x:auto; overflow-y:hidden }
 .lecture .katex-display > .katex { min-width:max-content }
 .bar, .space-controls, .menu, .slot, .notice, .selection-menu { font:15px var(--ui); user-select:none; -webkit-user-select:none; -webkit-touch-callout:none }

@@ -1,7 +1,7 @@
 import {test, expect} from '@playwright/test';
 
 test('sparse curves, corners and dots keep their shape and raw input',async({page})=>{
-  await page.goto('/');
+  await page.goto('/test.html');
   await expect(page.locator('.lecture')).toHaveAttribute('data-ready','true');
   const result=await page.evaluate(async()=>{
     const {paint}=await import('/assets/ink.js');
@@ -36,7 +36,7 @@ test('sparse curves, corners and dots keep their shape and raw input',async({pag
 });
 
 test('batched Pencil samples render identically live, after lift and on reload',async({page})=>{
-  await page.goto('/');
+  await page.goto('/test.html');
   const paper=page.locator('#calcul-sommes .paper');
   const live=await paper.evaluate(async el=>{
     const rect=el.getBoundingClientRect();
@@ -61,7 +61,7 @@ test('batched Pencil samples render identically live, after lift and on reload',
 });
 
 test('fast strokes resist pressure ripples while slow strokes retain them',async({page})=>{
-  await page.goto('/');
+  await page.goto('/test.html');
   const paper=page.locator('#calcul-sommes .paper');
   const result=await paper.evaluate(async el=>{
     const {paint}=await import('/assets/ink.js');

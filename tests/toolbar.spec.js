@@ -1,7 +1,7 @@
 import {test, expect} from '@playwright/test';
 
 test('fullscreen follows the browser and preserves annotations',async({page})=>{
-  await page.goto('/?mouse=1');
+  await page.goto('/test.html?mouse=1');
   const button=page.locator('#fullscreen');
   const grid=page.locator('#calcul-sommes .paper');
   await grid.evaluate(el=>el.scrollIntoView({block:'center'}));
@@ -25,7 +25,7 @@ test('fullscreen follows the browser and preserves annotations',async({page})=>{
 });
 
 test('toolbar and options fit the screen in both orientations',async({page})=>{
-  await page.goto('/');
+  await page.goto('/test.html');
   const bar=page.locator('.bar');
   await expect(bar).toBeVisible();
   for(const [width,height] of [[1024,768],[768,1024],[390,844],[320,568],[844,390]]) {

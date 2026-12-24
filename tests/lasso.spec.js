@@ -2,7 +2,7 @@ import {test, expect} from '@playwright/test';
 
 async function setup(page) {
   page.on('pageerror',error=>{throw error;});
-  await page.goto('/?mouse=1');
+  await page.goto('/test.html?mouse=1');
   const grid=page.locator('#calcul-sommes .paper');
   await grid.evaluate(el=>el.scrollIntoView({block:'center'}));
   const box=await grid.boundingBox();

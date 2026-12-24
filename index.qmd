@@ -1,72 +1,892 @@
 ---
-pagetitle: "Sommes de Darboux · Analyse I"
+pagetitle: "Chapitre 6 · Intégration · Analyse I"
 ---
 
-::::: {#integration-darboux .lecture}
+::::: {#chapitre6 .lecture}
 
 ::: {#introduction .block}
-[Analyse I]{.course} [Chapitre 6 · Intégration]{.chapter}
+[Analyse I]{.course} [Cours 22]{.chapter} [Cours 23 ↓](#cours-23){.next-lecture}
 
-# Sommes de Darboux
+# Chapitre 6: intégration
 
-Comment encadrer l’aire sous une courbe à l’aide de rectangles ?
+*Objectif du chapitre: construire et comprendre l'intégrale de Riemann.*
 :::
 
-:::: {#rectangles-darboux .block .example}
-::: {.statement}
-[Exemple]{.eyebrow}
+::: {#aire-signee .block .onebox}
+Soit $f \colon [a, b] \to \RR$ [bornée]{.highlight-blue} (avec $a < b$).
 
-Considérons $f(x) = 1/x$ sur $[1, 6]$. Découpons cet intervalle en $n$ parties de même longueur.
-
-[Somme inférieure]{.lower} et [somme supérieure]{.upper} encadrent l’intégrale de $f$.
-
-<label for="n">Nombre de rectangles</label>
-
-<input id="n" type="range" min="1" max="25" value="5"> <output id="count" for="n">5</output>
+Comment définir l'aire (signée) entre le graphe de $f$ et l'axe des abscisses?
 :::
 
-::: {.figure}
-<svg id="plot" viewBox="0 0 400 216" role="img" aria-label="Rectangles inférieurs en bleu, supplément de la somme supérieure en rose"></svg>
+::: {.notes}
+* Commencer par dessiner une fonction sinusoïdale et un rectangle en dessous + un rectangle au dessus.
+* Copier le dessin, et ajouter un point pour dessiner plus de rectangles (ne pas commenter sur l'augmentation / diminution des valeurs: juste observer que ça semble plus précis).
+* Aller vers [l'animation](https://nicolasboumal.gitlab.io/math100/riemann.html).
+* De ceci, construire, par dessin, la notion de *subdivision*, de *pas* et de *somme de Darboux* avant d'aller vers les symboles.
+:::
 
-<div id="bounds" aria-live="polite"></div>
+::: {#dessin-subdivision .writing-space rows="14"}
+:::
+
+::: {#def-subdivision}
+Une *subdivision* de $[a, b]$ est un ensemble
+$$
+  \sigma = \{x_0, x_1, \ldots, x_n\} \qquad \textrm{où} \qquad a = x_0 < x_1 < \cdots < x_n = b.
+$$
+Ici, $n \geq 1$ est entier.
+Le *pas* de la subdivision est le nombre
+$$
+  \max\{x_i - x_{i - 1} : 1 \leq i \leq n\}.
+$$
+:::
+
+::: {#def-sommes-darboux}
+La *somme de Darboux inférieure* associée à $\sigma$ est
+$$
+  \highlightblue{\underline S(f, \sigma)} = \sum_{i = 1}^n m_i(x_i - x_{i - 1}),
+  \qquad \quad m_i = \inf_{x \in [x_{i - 1}, x_i]} f(x).
+$$
+De même, la *somme de Darboux supérieure* associée à $\sigma$ est
+$$
+  \highlightpink{\overline S(f, \sigma)} = \sum_{i = 1}^n M_i(x_i - x_{i - 1}),
+  \qquad \quad M_i = \sup_{x \in [x_{i - 1}, x_i]} f(x).
+$$
+:::
+
+::: {#question-raffinement .block .onebox .purple}
+**Question.**
+Si on *ajoute* un point à $\sigma$ pour former $\sigma' \supset \sigma$, alors:
+
+(A) on a toujours $\underline S(f, \sigma') \leq \underline S(f, \sigma)$ [faux]{.notes}
+
+(B) on a toujours $\underline S(f, \sigma') \geq \underline S(f, \sigma)$ [vrai]{.notes}
+
+(On dit que $\sigma'$ est un *raffinement* de $\sigma$.)
+:::
+
+::: {.notes}
+**2026**: à la criée, après 2 minutes de réflexion (qui sont utiles pour les amener à intégrer les définitions à ce stade-ci), j'ai eu un beau "B" retentissant. Garder cette question, aussi parce qu'elle facilite la preuve du lemme ci-dessous.
+:::
+
+::: {#dessin-raffinement .writing-space rows="8"}
+:::
+
+::: {#bornes-sommes .block .onebox}
+Étant donnée une subdivision $\sigma$ de $[a, b]$, on a:
+:::
+
+::: {.notes}
+**Écrire:**
+$$
+  \highlightpink{(b - a)\inf_{[a, b]} f}
+  \quad \leq \quad
+  \highlightblue{\underline S(f, \sigma)}
+  \quad \leq \quad
+  \highlightpink{\overline S(f, \sigma)}
+  \quad \leq \quad
+  \highlightblue{(b - a)\sup_{[a, b]} f}.
+$$
+:::
+
+::: {.notes}
+**Justifier la @def-integrales-inferieure-superieure ci-dessous:**
+
+* Considérer les sommes de Darboux *inférieures*.
+* Bien sûr, il en existe (considérer la subdivision $\{a, b\}$).
+* De plus, elles sont majorées (par $(b - a)\sup_{[a, b]} f$, comme $f$ est bornée).
+* Donc, le *supremum* des sommes de Darboux *inférieures* est bien défini.
+* (Son infimum est bien défini aussi, mais il ne nous intéresse pas.)
+* Il en va de même pour *l'infimum* des sommes de Darboux *supérieures*.
+* Ci-dessous, on appelle ces quantités les intégrales inférieure et supérieure.
+* Si elles coïncident, on dira que $f$ est intégrable.
+:::
+
+::: {#encadrement-sommes .writing-space rows="6"}
+:::
+
+::: {#def-integrales-inferieure-superieure}
+Soit $f \colon [a, b] \to \RR$ bornée.
+Son *intégrale inférieure* est
+$$
+  \highlightblue{\underline S(f)} = \sup\{\underline S(f, \sigma) : \sigma \text{ subdivision de } [a, b]\}.
+$$
+Son *intégrale supérieure* est
+$$
+  \highlightpink{\overline S(f)} = \inf\{\overline S(f, \sigma) : \sigma \text{ subdivision de } [a, b]\}.
+$$
+:::
+
+::: {#question-comparaison .block}
+Peut-on en déduire immédiatement que $\highlightblue{\underline S(f)} \leq \highlightpink{\overline S(f)}$?
+:::
+
+::: {.notes}
+Ce sera le cas, mais il faut être prudent.
+
+Il est clair que $\underline S(f, \sigma) \leq \overline S(f, \sigma)$.
+
+La subtilité est qu'on prend un sup ou un inf *séparément* par rapport $\sigma$, et qu'on peut donc très bien considérer des $\sigma$ fort différents pour le sup et pour l'inf.
+
+La raison pour laquelle, intuitivement, il semble évident que l'inégalité doit tenir, c'est parce que visuellement on "voit" que l'aire sous la courbe de $f$ est une valeur qui sépare toutes les sommes supérieures de toutes les sommes inférieures.
+Mais c'est précisément cette "aire sous la courbe" qu'on veut définir rigoureusement.
+
+Pour chaque $\sigma$, on a deux nombres qui satisfont bien $\highlightblue{\underline S(f, \sigma)} \leq \highlightpink{\overline S(f, \sigma)}$.
+
+Mais le simple fait que chaque "bleu" soit inférieur ou égal à son "rose associé" ne garantit pas que le supremum des bleus soit inférieur ou égal à l'infimum des roses.
+
+Faire ce dessin-ci:
+
+* Sur une droite réelle:
+* Un rond bleu à gauche d'un rond rose (pour un $\sigma_1$).
+* Un carré bleu à gauche d'un carré rose (pour un $\sigma_2$).
+* Placés de sorte que le bleu le plus à droite soit à droite du rose le plus à gauche.
+
+Indiquer qu'on aura bien la propriété si tous "les bleus" sont à gauche de tous "les roses".
+
+C'est le lemme suivant.
+:::
+
+::: {#dessin-comparaison .writing-space rows="6"}
+:::
+
+::: {#lem-comparaison-darboux}
+Pour toutes subdivisions $\sigma_1$ et $\sigma_2$,
+$$
+  \underline S(f, \sigma_1) \leq \overline S(f, \sigma_2).
+$$
+En particulier, $\highlightblue{\underline S(f)} \leq \highlightpink{\overline S(f)}$.
+:::
+
+::: {.notes}
+**Preuve.**
+Considérer **l'union** des subdivisions: $\sigma_{12} = \sigma_1 \cup \sigma_2$.
+En se souvenant de la question "(A) ou (B)" ci-dessus, on voit:
+$$
+  \underline S(f, \sigma_1) \leq \underline S(f, \sigma_{12})
+  \leq \overline S(f, \sigma_{12}) \leq \overline S(f, \sigma_2).
+$$
+Pour conclure:
+
+* Fixer $\sigma_1$, et prendre l'infimum en $\sigma_2$.
+* Prendre le supremum en $\sigma_1$.
+:::
+
+::: {#preuve-comparaison .writing-space rows="10"}
+:::
+
+::: {#def-integrale-riemann}
+## Intégrale de Riemann
+Une fonction $f \colon [a, b] \to \RR$ est dite *intégrable* sur $[a, b]$ (au sens de Riemann) si elle est bornée et
+$$
+  \highlightblue{\underline S(f)} = \highlightpink{\overline S(f)}.
+$$
+Dans ce cas, on note cette valeur commune
+$$
+  \int_a^b f(x)\,\d x
+  \qquad \textrm{ ou } \qquad
+  \int_a^b f
+  \qquad \textrm{ ou } \qquad
+  \int f,
+$$
+et on l'appelle *l'intégrale de $f$ de $a$ à $b$*.
+:::
+
+::: {.notes}
+**Pour moi-même:** d'autres sources demandent d'abord que $f$ soit bornée, et définissent "intégrable" ensuite; Lénaïc faisait comme ça; Tao fait comme ça en Def. 11.3.4, mais poursuit avec une Remarque 11.3.6 où il dit explicitement qu'une fonction non bornée est considérée comme non-intégrable (au sens de Riemann), de sorte que la définition écrite ici est équivalente à son traitement. L'avantage d'écrire la définition comme ceci est que, plus bas, quand on suppose $f$ intégrable, cela inclut automatiquement le fait qu'elle doit aussi être bornée.
+:::
+
+::: {.notes}
+**Annoter la notation** $\int_a^b f(x) \, \d x$:
+
+* $a$ est la borne inférieure,
+* $b$ la borne supérieure,
+* $f$ l'intégrande,
+* $x$ une variable d'intégration "muette".
+* Le symbole $\d x$ rappelle un "élément infinitésimal".
+* Le symbole $\int$ rappelle une somme.
+
+(En 2026, j'ai oublié.)
+:::
+
+::: {#notation-integrale .writing-space rows="5"}
+:::
+
+::: {#conventions-integrale .block .onebox}
+**Conventions.**
+Si $a < b$, on pose
+$$
+  \int_b^a f(x)\,\d x = -\int_a^b f(x)\,\d x \qquad \textrm{et}
+  \qquad \int_c^c f(x)\,\d x = 0 \quad (c \in [a, b]).
+$$
+
+Aussi, pour $a = b$, on définit $\underline S(f) = \overline S(f) = \int f = 0$. [Nécessaire car il n'y a pas de subdivision de $[a, a]$, or $f \colon [a, a] \to \RR$ est continue: on veut qu'elle soit intégrable. On aurait aussi pu (plus haut) définir que $\{a\}$ est l'unique subdivision de $[a, a]$ et dire que son "pas" est nul: cela suffit pour que les conventions ici émergent comme des conséquences. L'avantage d'écrire les conventions ici est qu'elles constituent les conséquences qu'on souhaite avoir, donc autant les écrire explicitement.]{.notes}
+:::
+
+::: {.notes}
+PAUSE en 2026.
+:::
+
+::: {#question-fonction-bornee .block .onebox .purple}
+**Question.**
+Est-ce que toutes les fonctions bornées sont intégrables?
+:::
+
+::: {.notes}
+**Non.**
+
+Contre-exemple: soit $f \colon [0, 1] \to \RR$ définie par
+$$
+  f(x) = \begin{cases}
+    1 & \text{si } x \in \QQ, \\
+    0 & \text{si } x \notin \QQ.
+  \end{cases}
+$$
+La densité des rationnels et des irrationnels donne $M_i = 1$ et $m_i = 0$ sur chaque sous-intervalle.
+Pour toute subdivision, $\overline S(f, \sigma) = 1$ et $\underline S(f, \sigma) = 0$.
+Ainsi, $\overline S(f) = 1 \neq 0 = \underline S(f)$.
+
+Une théorie plus générale, celle de **Lebesgue**, attribue la valeur zéro à l'intégrale de cette fonction sur $[0, 1]$.
+
+(Pour moi-même: l'intégrale de Lebesgue n'est pas non plus définie pour toutes les fonctions bornées; un contre-exemple est la fonction indicatrice d'un ensemble de Vitali, dont la construction utilise l'axiome de choix.)
+:::
+
+::: {#exemple-dirichlet .writing-space rows="10"}
+:::
+
+::: {#thm-integrabilite-continue}
+Si $f \colon [a, b] \to \RR$ est continue, elle est intégrable.
+:::
+
+::: {#question-reciproque .block}
+*Question: si $f$ est intégrable, est-elle continue?* [non: dessiner une fonction échelon sur $[0, 1]$; à savoir aussi: $f(x) = \sin(1/x)$ avec $f(0) = 0$ est intégrable sur $[0, 1]$ (bien que non continue par morceaux, et non continue tout court).]{.notes}
+:::
+
+::: {.notes}
+**Preuve.**
+Supposons $a < b$, le cas $a = b$ étant immédiat.
+La continuité sur le segment implique que $f$ est bornée (**Weierstrass**).
+
+Soit $\varepsilon > 0$.
+
+Par le **théorème de Heine**, $f$ est uniformément continue sur $[a, b]$, donc il existe $\delta > 0$ tel que
+$$
+  |x - y| < \delta \implies |f(x) - f(y)| < \frac{\varepsilon}{b - a},
+  \qquad x, y \in [a, b].
+$$
+Prenons une subdivision $\sigma$ de pas inférieur à $\delta$ (par exemple, $n+1$ points répartis uniformément, dont le pas est $\frac{b-a}{n} < \delta$).
+
+On a:
+$$
+  \overline S(f, \sigma) = \sum_{i = 1}^n M_i(x_i - x_{i-1})
+$$
+où par **Weierstrass** (encore) on a
+$$
+  M_i = \sup_{[x_{i-1}, x_i]} f = f(u_i)
+$$
+pour un certain $u_i \in [x_{i-1}, x_i]$.
+De même,
+$$
+  \underline S(f, \sigma) = \sum_{i = 1}^n m_i(x_i - x_{i-1})
+$$
+où
+$$
+  m_i = \inf_{[x_{i-1}, x_i]} f = f(v_i)
+$$
+pour un certain $v_i \in [x_{i-1}, x_i]$.
+
+Comme $|u_i - v_i| < \delta$, les écarts vérifient $f(u_i) - f(v_i) = M_i - m_i \leq \frac{\varepsilon}{b - a}$.
+
+Ainsi,
+$$
+  0 \leq \overline S(f, \sigma) - \underline S(f, \sigma)
+  \leq \sum_{i = 1}^n \frac{\varepsilon}{b - a}(x_i - x_{i - 1}) = \varepsilon.
+$$
+Donc, par le @lem-comparaison-darboux,
+$$
+  \underline S(f, \sigma) \leq \underline S(f) \leq \overline S(f) \leq \overline S(f, \sigma).
+$$
+Il suit $0 \leq \overline S(f) - \underline S(f) \leq \varepsilon$.
+Ceci étant vrai pour tout $\varepsilon > 0$, les intégrales inférieure et supérieure coïncident, donc $f$ est intégrable.
+:::
+
+::: {#preuve-continuite .writing-space rows="18"}
+:::
+
+[À lire]{.toread}
+
+::: {.notes}
+**A propos**:
+
+* En 2026, j'avais fort hésité à fusionner le théorème au-dessus et la proposition ci-dessous (voir notes commentées en fin de chapitre, it's all worked out).
+* C'était parce que les deux supposaient $f$ continue, et les preuves sont très similaires.
+* La preuve fusionnée n'est pas plus compliquée, mais elle a plus de friction.
+* Aussi, la version fusionnée obfusque le fait que l'affirmation à propos des limites le long de $(\sigma_n)$ est vraie dès que $f$ est intégrable, pas seulement si $f$ est continue.
+* Le nouveau format permet de donner l'affirmation complète, clairement séparée, sans entrer dans les détails de preuve.
+* Après le cours en 2026, je confirme que c'est bien comme maintenant: un théorème propre (continuité implique intégrabilité) et une proposition laissée avec une ébauche de preuve.
+:::
+
+::: {#prp-calcul-integrale-subdivisions}
+Soit $f \colon [a, b] \to \RR$ une fonction intégrable.
+Si $(\sigma_n)$ est une suite de subdivisions de $[a, b]$ dont le pas tend vers zéro, alors
+$$
+  \int_a^b f(x)\,\d x
+  = \lim_{n \to \infty} \overline S(f, \sigma_n)
+  = \lim_{n \to \infty} \underline S(f, \sigma_n).
+$$
+:::
+
+::: {#preuve-calcul-subdivisions .block .onebox}
+**Preuve pour $f$ continue.**
+Comme $f$ est intégrable, on a pour tout $n$:
+$$
+  \highlightblue{\underline S(f, \sigma_n)} \leq
+  \underline S(f) =
+  \overline S(f) \leq
+  \highlightpink{\overline S(f, \sigma_n)}.
+$$
+Il suffit de montrer que $\highlightpink{\overline S(f, \sigma_n)} - \highlightblue{\underline S(f, \sigma_n)} \to 0$ pour $n \to \infty$.
+
+Soit $\varepsilon > 0$.
+Par le théorème de Heine, $f$ est uniformément continue.
+Dès lors, on peut choisir un $\delta > 0$ tel que $|f(x) - f(y)| < \varepsilon/(b-a)$ pour tous $x, y \in [a, b]$ tels que $|x - y| < \delta$.
+
+Il existe un $N$ tel que, pour $n \geq N$, le pas de $\sigma_n$ est inférieur à $\delta$, d'où
+$$
+  0 \leq \highlightpink{\overline S(f, \sigma_n)} - \highlightblue{\underline S(f, \sigma_n)} \leq \varepsilon.
+$$
+:::
+
+::: {#proprietes-integrale .block}
+## Propriétés de l'intégrale
+:::
+
+::: {#prp-linearite-integrale}
+## Linéarité
+Si $f$ et $g$ sont intégrables sur $[a, b]$, alors pour tous $\alpha, \beta \in \RR$ la fonction $\alpha f + \beta g$ est intégrable sur $[a, b]$ et
+$$
+  \int_a^b (\alpha f + \beta g)(x)\,\d x
+  = \alpha\int_a^b f(x)\,\d x + \beta\int_a^b g(x)\,\d x.
+$$
+:::
+
+::: {#exercice-linearite .block}
+*Preuve en série d'exercices.*
+:::
+
+::: {.notes}
+**Omis en cours, sera fait en série d'exercices.**
+
+**Preuve de la @prp-linearite-integrale.**
+
+Pour **l'additivité**, $f + g$ est bornée puisque $f$ et $g$ le sont par intégrabilité.
+Posons $A = \int_a^b f$ et $B = \int_a^b g$.
+Pour tout $\varepsilon > 0$, l'intégrabilité et un raffinement commun donnent une subdivision $\sigma$ telle que (voir @lem-critere-integrabilite-darboux)
+$$
+  \bigl(\overline S(f, \sigma) - \underline S(f, \sigma)\bigr)
+  + \bigl(\overline S(g, \sigma) - \underline S(g, \sigma)\bigr) < \varepsilon.
+$$
+Sur chaque sous-intervalle $J$, on a $\inf_J(f + g) \geq \inf_J f + \inf_J g$ et $\sup_J(f + g) \leq \sup_J f + \sup_J g$.
+En sommant puis en encadrant les intégrales inférieure et supérieure, on obtient
+$$
+  A + B - \varepsilon \leq \underline S(f + g)
+  \leq \overline S(f + g) \leq A + B + \varepsilon.
+$$
+Comme $\varepsilon$ est arbitraire, $f + g$ est intégrable et son intégrale vaut $A + B$.
+
+Pour **l'homogénéité**, $\lambda f$ est bornée pour tout $\lambda \in \RR$.
+Si $\lambda \geq 0$, les sommes inférieure et supérieure de $\lambda f$ sont celles de $f$ multipliées par $\lambda$.
+Si $\lambda < 0$, elles s'échangent:
+$$
+  \underline S(\lambda f, \sigma) = \lambda\overline S(f, \sigma),
+  \qquad \overline S(\lambda f, \sigma) = \lambda\underline S(f, \sigma).
+$$
+En prenant le supremum des sommes inférieures et l'infimum des sommes supérieures, on trouve dans tous les cas $\underline S(\lambda f) = \overline S(\lambda f) = \lambda A$.
+Ainsi, $\lambda f$ est intégrable, d'intégrale $\lambda A$.
+Appliquer enfin l'homogénéité à $\alpha f$ et $\beta g$, puis l'additivité à leur somme.
+:::
+
+::: {#prp-modification-finie-integrale}
+Soit $f \colon [a, b] \to \RR$ intégrable.
+Si $g \colon [a, b] \to \RR$ est égale à $f$ sauf en un nombre fini de points, alors $g$ est intégrable et
+$$
+  \int_a^b g(x)\,\d x = \int_a^b f(x)\,\d x.
+$$
+:::
+
+::: {#question-denombrable .block}
+*Question: peut-on remplacer "fini" par "dénombrable"?* [Non: penser à la fonction indicatrice des rationnels.]{.notes}
+:::
+
+::: {.notes}
+**Preuve.**
+L'idée est de montrer que $g - f$ est intégrable et que $\int (g-f) = 0$, puis d'exploiter la linéarité (deux fois).
+
+Commençons par une fonction $h$ **nulle sauf éventuellement en un point** $c \in [a, b]$.
+On ne présume pas du signe de $h(c)$.
+
+[En classe, faire le cas $a < c < b$ explicitement avec un **dessin**, et leur laisser le cas $c = a$ et $c = b$.]{.notes}
+
+Pour tout $\eta > 0$, on peut choisir une subdivision $\{a, x_1, x_2, b\}$ telle que seul un intervalle contient $c$ et cet intervalle est de longueur $\leq \eta$.
+En faisant attention au signe de $h(c)$, les sommes de Darboux donnent dans tous les cas:
+$$
+  -|h(c)|\eta \leq \underline S(h, \sigma) \leq \underline S(h) \leq \overline S(h) \leq \overline S(h, \sigma) \leq |h(c)|\eta.
+$$
+Comme $\eta$ est arbitraire, on prend $\eta \to 0$ et il suit que $h$ est intégrable et que son intégrale est nulle.
+
+La fonction $g - f$ est une somme finie de telles fonctions, une par point modifié.
+**Par linéarité**, elle est donc intégrable, d'intégrale nulle.
+Appliquer **encore la linéarité** à $g = f + (g - f)$ donne l'intégrabilité de $g$ et
+$$
+  \int_a^b g = \int_a^b f + \int_a^b(g - f) = \int_a^b f.
+$$
+:::
+
+::: {#preuve-modification .writing-space rows="14"}
+:::
+
+::: {.notes}
+Fin cours 22, 2026
+:::
+
+::: {#cours-23 .block}
+[Analyse I]{.course} [Cours 23]{.chapter} [Cours 22 ↑](#introduction){.next-lecture}
+:::
+
+::: {#prp-encadrement-integrale}
+## Encadrement
+Si $f \colon [a, b] \to \RR$ est intégrable, alors
+$$
+  (b - a)\inf_{[a, b]} f \quad \highlightblue{\leq} \quad \int_a^b f(x)\,\d x \quad \highlightblue{\leq} \quad (b - a)\sup_{[a, b]} f.
+$$
+:::
+
+::: {.notes}
+**Preuve.**
+Pour la subdivision $\sigma = \{a, b\}$, il n'y a qu'un sous-intervalle, donc [la preuve correspond au **dessin naturel**]{.notes}
+$$
+  \underline S(f, \sigma) = (b - a)\inf_{[a, b]} f,
+  \qquad \overline S(f, \sigma) = (b - a)\sup_{[a, b]} f.
+$$
+Par définition des intégrales inférieure et supérieure, et puisque $f$ est intégrable,
+$$
+  \underline S(f, \sigma) \leq \underline S(f)
+  = \int_a^b f = \overline S(f) \leq \overline S(f, \sigma).
+$$
+En se souvenant des bornes écrites plus haut, c'est l'encadrement annoncé.
+:::
+
+::: {#preuve-encadrement .writing-space rows="9"}
+:::
+
+::: {#thm-valeur-moyenne-integrale}
+## Valeur moyenne
+Si $f \colon [a, b] \to \RR$ est continue ($a < b$), alors il existe un $c \in [a, b]$ tel que [On peut se passer de $a < b$ si on écrit $\int f = (b-a)f(c)$ mais je préfère cette notation-ci qui explicite la notion de "moyenne".]{.notes}
+$$
+  f(c) = \frac{1}{b-a} \int_a^b f(x)\,\d x.
+$$
+:::
+::: {#question-moyenne .block}
+
+*Peut-on généraliser aux fonctions intégrables?*
+:::
+
+::: {.notes}
+**Preuve.**
+Posons $m = \min_{[a, b]} f$ et $M = \max_{[a, b]} f$ (par **Weierstrass**).
+L'encadrement de l'intégrale donne
+$$
+  m \leq \frac{1}{b - a}\int_a^b f(x)\,\d x \leq M.
+$$
+Le **TVI** affirme que $f$ atteint toutes les valeurs comprises entre $m$ et $M$, et permet donc de conclure.
+:::
+
+::: {.notes}
+**Contre-exemple sans continuité.**
+Avec $f \colon [0, 1] \to \RR$:
+$$
+  f(x) = \begin{cases} 0 & x \leq 1/2, \\ 1 & x > 1/2. \end{cases}
+$$
+On a bien que $f$ **est intégrable**, d'intégrale $1/2$, mais elle ne prend jamais cette valeur (et en effet elle n'est pas continue).
+:::
+
+::: {#preuve-moyenne .writing-space rows="12"}
+:::
+
+[À lire]{.toread}
+
+::: {#prp-partie-positive-integrable}
+Si $f$ est intégrable sur $[a, b]$, alors $f^+ = \max(f, 0)$ aussi.
+:::
+
+::: {#preuve-partie-positive .block .onebox}
+**Preuve.**
+C'est évident si $f$ est continue.
+On prouve le cas général. [Leçon générale: on peut deviner/se remémorer beaucoup des propriétés de l'intégrabilité en pensant aux fonctions continues.]{.notes}
+
+Comme $f$ est bornée, $f^+$ l'est aussi.
+Pour $x, y$ dans un même sous-intervalle $J$, en discutant les signes de $f(x)$ et $f(y)$, on obtient
+$$
+  |f^+(x) - f^+(y)| \leq |f(x) - f(y)| \leq \sup_J f - \inf_J f.
+$$
+On en déduit
+$$
+  \sup_J f^+ - \inf_J f^+ \ \highlightyellow{\leq} \ \sup_J f - \inf_J f.
+$$
+Ainsi, pour toute subdivision $\sigma$,
+$$
+  0 \leq \overline S(f^+) - \underline S(f^+) \leq \overline S(f^+, \sigma) - \underline S(f^+, \sigma)
+  \ \highlightyellow{\leq} \  \overline S(f, \sigma) - \underline S(f, \sigma).
+$$
+Comme $f$ est intégrable, pour tout $\varepsilon > 0$ on peut choisir $\sigma$ tel que le membre de droite est inférieur à $\varepsilon$. [Détails: @lem-critere-integrabilite-darboux]{.notes}
+Dès lors, $\overline S(f^+) = \underline S(f^+)$, d'où $f^+$ est intégrable.
+:::
+
+::: {#cor-parties-max-integrables}
+Si $f$ et $g$ sont intégrables sur $[a, b]$, alors:
+
+* la partie positive $f^+ = \max(f, 0)$,
+* la partie négative $f^- = \max(-f, 0)$,
+* la valeur absolue $|f|$, et
+* la fonction maximum $\max(f, g)$
+
+sont intégrables sur $[a, b]$.
+:::
+
+::: {.notes}
+Note à moi-même: en 2026, je m'en suis servi pour prouver l'inégalité triangulaire; ça reste pertinent de toute manière ne fut-ce que pour affirmer que $|f|$ est intégrable, mais la preuve de l'inégalité peut se faire bien plus simplement sur base de la préservation de l'ordre. C'est à considérer, car si on a l'inégalité triangulaire, on peut éviter un peu de friction dans la preuve du premier théorème fondamental.
+:::
+
+::: {.notes}
+**Preuve.**
+Par la @prp-partie-positive-integrable et la **linéarité**, il suffit d'observer:
+$$
+  f^- = f^+ - f, \qquad |f| = f^+ + f^-, \qquad \max(f, g) = g + (f - g)^+.
+$$
+:::
+
+::: {#preuve-max .writing-space rows="8"}
+:::
+
+[À lire]{.toread}
+
+::: {#thm-chasles}
+## Relation de Chasles
+Soient $f \colon [a, b] \to \RR$ et $c \in [a, b]$.
+La fonction $f$ est intégrable sur $[a, b]$ [si et seulement si]{.highlight-blue} elle l'est sur $[a, c]$ et sur $[c, b]$.
+Dans ce cas,
+$$
+  \int_a^b f(t)\,\d t = \int_a^c f(t)\,\d t + \int_c^b f(t)\,\d t.
+$$
+:::
+
+::: {#preuve-chasles .block .onebox}
+**Idée de preuve.**
+Evident si $c = a$ ou $c = b$.
+Pour $c \in \intervaloo{a}{b}$, considérer des subdivisions dont les sommes de Darboux sont $\varepsilon$-près de l'intégrale, puis former des unions ($\Leftarrow$) ou des restrictions ($\Rightarrow$) de ces subdivisions.
+
+![](assets/figures/chasles.svg){.diagram fig-alt="Subdivisions à gauche et à droite de c et aires correspondantes."}
+:::
+
+::: {.notes}
+**LLM details --- skip in class.**
+
+Les cas $c = a$ et $c = b$ sont immédiats; supposons $a < c < b$.
+L'intégrabilité sur le segment entier ou sur chacun des deux morceaux implique que $f$ est bornée sur $[a, b]$.
+Pour des subdivisions $\sigma_1$ de $[a, c]$ et $\sigma_2$ de $[c, b]$, notons $L_1, U_1$ et $L_2, U_2$ leurs sommes de Darboux inférieures et supérieures.
+Leur union $\sigma$ donne sur $[a, b]$ les sommes (voir @lem-critere-integrabilite-darboux)
+$$
+  L = L_1 + L_2, \qquad U = U_1 + U_2,
+  \qquad U - L = (U_1 - L_1) + (U_2 - L_2).
+$$
+
+**($\Rightarrow$)** Si $f$ est intégrable sur $[a, b]$, pour tout $\varepsilon > 0$, choisir une subdivision dont l'écart entre les sommes supérieure et inférieure est inférieur à $\varepsilon$.
+Ajouter $c$ ne peut que diminuer cet écart.
+Les restrictions aux deux segments ont donc chacune un écart inférieur à $\varepsilon$, puisque ces deux écarts sont positifs ou nuls et leur somme vaut l'écart total.
+Les intégrales inférieure et supérieure de chaque restriction sont donc distantes de moins de $\varepsilon$, pour tout $\varepsilon > 0$; elles coïncident, d'où l'intégrabilité sur les deux segments.
+
+**($\Leftarrow$)** Réciproquement, choisir sur chaque segment une subdivision dont l'écart est inférieur à $\varepsilon/2$.
+Leur union a un écart inférieur à $\varepsilon$, donc $f$ est intégrable sur $[a, b]$.
+
+Enfin, pour une telle union, les nombres $\int_a^b f$ et $\int_a^c f + \int_c^b f$ appartiennent tous deux à $[L, U]$.
+Leur différence en valeur absolue est donc inférieure à $\varepsilon$.
+Comme $\varepsilon > 0$ est arbitraire, ils sont égaux.
+:::
+
+[À lire]{.toread}
+
+::: {#integration-morceaux .block}
+## Intégration des fonctions continues par morceaux
+:::
+
+::: {.notes}
+Le cas spécial $a = b$ permet d'accepter $f \colon \{a\} \to \RR$ (qui est continue) comme étant continue par morceaux.
+Ainsi, toute fonction continue est continue par morceaux.
+:::
+
+::: {#def-continue-par-morceaux}
+Une fonction $f \colon [a, b] \to \RR$ est *continue par morceaux* si $a = b$ ou s'il existe une subdivision
+$$
+  a = x_0 < x_1 < \cdots < x_n = b
+$$
+et des fonctions continues $f_i \colon [x_{i - 1}, x_i] \to \RR$ telles que
+$$
+  f(x) = f_i(x), \qquad x \in \intervaloo{x_{i - 1}}{x_i}, \quad i = 1, \ldots, n.
+$$
+:::
+
+::: {#graphe-morceaux .block .onebox}
+![](assets/figures/continue-par-morceaux.svg){.diagram fig-alt="Deux morceaux continus avec les valeurs de la fonction aux points de subdivision."}
+:::
+
+[À lire]{.toread}
+
+::: {#prp-integrabilite-par-morceaux}
+Si $f \colon [a, b] \to \RR$ ($a < b$) est continue par morceaux, alors elle est intégrable et
+$$
+  \int_a^b f(x)\,\d x = \sum_{i = 1}^n \int_{x_{i - 1}}^{x_i} f_i(x)\,\d x.
+$$
+:::
+
+::: {#preuve-integrabilite-morceaux .block .onebox}
+**Preuve.**
+Sur chaque $[x_{i - 1}, x_i]$, la fonction $f$ coïncide avec la fonction continue $f_i$, sauf éventuellement aux deux extrémités.
+Elle est donc intégrable sur ce segment, avec la même intégrale que $f_i$ (@prp-modification-finie-integrale).
+La relation de Chasles permet de réunir les segments et d'obtenir la formule (@thm-chasles).
+:::
+
+::: {#aires-morceaux .block .onebox}
+
+![](assets/figures/continue-par-morceaux-integrale.svg){.diagram fig-alt="Les deux intégrales des prolongements continus."}
+
+:::
+
+::: {#integration-derivation .block}
+## Relation entre intégration et dérivation
+:::
+
+::: {#def-primitive}
+Soient $I$ un intervalle non réduit à un point et $f \colon I \to \RR$.
+Une *primitive* de $f$ est une fonction dérivable $g \colon I \to \RR$ telle que
+$$
+  g'(x) = f(x), \qquad \forall x \in I.
+$$
+On dit que $f$ est *primitivable* s'il existe une primitive de $f$.
+:::
+
+::: {.notes}
+PAUSE en 2026.
+:::
+
+::: {.notes}
+**Exemple:**
+Il suffit de prendre une fonction dérivable et d'en calculer la dérivée.
+Par exemple:
+
+* $g(x) = \log(x)$ est une primitive de $f(x) = \frac{1}{x}$ sur $I = \intervaloo{0}{+\infty}$.
+* Mais aussi, $g(x) = \log(x) + 1$ est une primitive de $f(x) = \frac{1}{x}$ sur $I$.
+:::
+
+::: {.notes}
+**Notes à moi-même:**
+
+* On ne suppose ni la continuité ni l'intégrabilité de $f$ (Lénaïc supposait la continuité).
+* Aux extrémités incluses de $I$ (e.g., en $a$ et $b$ de $[a, b]$), les dérivées sont prises relativement à $I$, selon les conventions du chapitre 4. (Lénaïc les gérait séparément.)
+:::
+
+::: {#exemples-primitives .writing-space rows="6"}
+:::
+
+::: {#prp-unicite-primitive}
+Si $h$ et $g$ sont deux primitives d'une même fonction $f$ sur un intervalle $I$, alors $h - g$ est constante.
+:::
+
+::: {.notes}
+**Preuve.**
+On a $(h - g)' = f - f = 0$ sur $I$.
+On conclut par le (corollaire du) TAF.
+:::
+
+::: {#preuve-unicite .writing-space rows="4"}
+:::
+
+::: {#thm-fondamental-premier}
+## Premier théorème fondamental de l'analyse
+Soit $f \colon [a, b] \to \RR$ intégrable ($a < b$), et posons [Il est nécessaire de forcer $a < b$ car $g \colon \{a\} \to \RR$ ne peut pas être dérivable.]{.notes}
+$$
+  g \colon [a, b] \to \RR, \qquad g(x) = \int_a^x f(t)\,\d t.
+$$
+Si $f$ est continue en $x_0 \in [a, b]$, alors $g$ est dérivable en $x_0$ et $g'(x_0) = f(x_0)$.
+
+En particulier, [si $f$ est continue, alors $g$ est une primitive de $f$]{.highlight-blue}.
+:::
+
+::: {#remarque-sans-primitive .block}
+**Remarque.**
+Une fonction peut être intégrable sans avoir de primitive. [Elle doit être discontinue; penser à la fonction échelon. Ce sera l'objet d'un exercice: `_fonction_echelon_integrabilite_primitive`.]{.notes}
+
+![](assets/figures/theoreme-fondamental.svg){.diagram .increment fig-alt="Accroissement de la fonction intégrale entre x₀ et x."}
+:::
+
+::: {.notes}
+**Preuve.**
+Par **Chasles**, $f$ est intégrable sur tout sous-segment de $[a, b]$, donc $g$ est bien définie.
+
+**Fixons** $\varepsilon > 0$.
+
+Supposons $f$ **continue** en $x_0$.
+Alors, il existe $\delta > 0$ tel que, pour tout $x \in [a, b]$,
+$$
+  |x - x_0| <\delta \quad \implies \quad |f(x) - f(x_0)| < \varepsilon.
+$$
+En particulier,
+$$
+  \inf_{x \in [a, b] : |x - x_0| < \delta} f \geq f(x_0) - \varepsilon,
+  \qquad \textrm{et} \qquad
+  \sup_{x \in [a, b] : |x - x_0| < \delta} f \leq f(x_0) + \varepsilon.
+$$
+
+Aussi par **Chasles**,
+$$
+  g(x) = \int_a^x f(t) \d t = \int_a^{x_0} f(t) \d t + \int_{x_0}^x f(t) \d t = g(x_0) + \int_{x_0}^x f(t) \d t.
+$$
+En réorganisant: [! Ici, il est tentant d'utiliser le théorème des valeurs moyennes, mais ça requiert $f$ continue sur un intervalle autour de $x_0$ alors qu'on ne suppose la continuité qu'en $x_0$.]{.notes} [On pourrait faire plus simple si on voyait l'inégalité triangulaire plus tôt (en soustrayant $f(x_0)$ dans l'égalité ci-dessus); ça permet d'éviter de devoir séparer l'argument sur $x < x_0$ et $x > x_0$. Comme l'inégalité triangulaire a une preuve courte, c'est plausible de faire comme ça en 2027.]{.notes}
+$$
+  g(x) - g(x_0) = \int_{x_0}^x f(t) \d t.
+$$
+Procédons par **encadrement** de l'intégrale:
+
+* **Si** $x_0 < x < x_0 + \delta$, on a
+  $$
+    f(x_0) - \varepsilon \leq \frac{1}{x - x_0}\int_{x_0}^x f(t) \d t \leq f(x_0) + \varepsilon\dots
+  $$
+* **Si** $x_0 - \delta < x < x_0$, on observe $\frac{1}{x - x_0}\int_{x_0}^x f(t) \d t = \frac{1}{x_0 - x}\int_x^{x_0} f(t) \d t$ et puis on applique le même argument.
+
+Dans tous les cas,
+$$
+  f(x_0) - \varepsilon \leq \frac{g(x) - g(x_0)}{x - x_0} \leq f(x_0) + \varepsilon.
+$$
+Comme $\varepsilon > 0$ est arbitraire, $g'(x_0) = f(x_0)$.
+[Explicitement: on a montré que pour tout $\varepsilon > 0$ il existe $\delta > 0$ tel que pour tout $x \in [a, b]$ si $0 < |x - x_0| < \delta$ alors $\left| \frac{g(x) - g(x_0)}{x - x_0} - f(x_0) \right| \leq \varepsilon$; autrement dit: $g'(x_0) = \lim_{x \to x_0, x \neq x_0} \frac{g(x) - g(x_0)}{x - x_0} = f(x_0)$.]{.notes}
+
+(L'argument vaut aussi aux extrémités, tel quel.)
+
+Si $f$ est continue sur tout $[a, b]$, on obtient $g' = f$ sur $[a, b]$, donc $g$ est une primitive de $f$.
+:::
+
+::: {#preuve-premier-tfa .writing-space rows="22"}
+:::
+
+::: {.notes}
+**Le théorème suivant est trivial si $f$ est continue: commencer par ce cas-là.**
+
+* Si $f$ est continue, elle est intégrable et admet $g$ (ci-dessus) comme primitive.
+* Par définition, $g(a) = 0$ et $g(b) = \int_a^b f(x)\,\d x$.
+* Si $h$ est une autre primitive, on a $h = g + c$ pour une constante $c$, donc $g(b) - g(a) = h(b) - h(a)$.
+
+La version ci-dessous n'exige pas la continuité: c'est pour ça qu'on l'appelle un théorème et pas seulement un corollaire.
+:::
+
+::: {#thm-fondamental-second}
+## Second théorème fondamental de l'analyse
+Soient $f \colon [a, b] \to \RR$ intégrable ($a < b$) et $g$ une primitive de $f$. [Ici, on pourrait omettre $a < b$, simplement parce que si $a = b$ il ne peut pas exister de primitive; mais c'est plus clair en étant explicite.]{.notes}
+Alors
+$$
+  \int_a^b f(x)\,\d x = g(b) - g(a).
+$$
+:::
+
+::: {#notation-crochet .block .onebox .green}
+**Notation.**
+On écrira parfois $[g(x)]_a^b$ pour désigner $g(b) - g(a)$.
+:::
+
+::: {#remarque-volterra .block}
+**Remarque.**
+L'existence d'une primitive ne garantit pas l'intégrabilité.
+[Volterra (1881)](https://www.tandfonline.com/doi/full/10.1080/17498430.2015.1010771) a construit une fonction $g$ dérivable dont la dérivée $g'$ est bornée mais pas intégrable. [En classe, leur dire qu'on a déjà l'obstruction en considérant une fonction dérivable dont la dérivée n'est pas bornée; par exemple: $g(x) = x^2\sin(1/x^2)$ avec $g(0) = 0$, et $f := g'$: elle est primitivable par construction, mais elle n'est pas bornée donc pas intégrable. La construction de Volterra est plus "satisfaisante" car elle ne repose pas sur un échec de bornitude, mais c'est plus compliqué.]{.notes} [La construction de Volterra est trop compliquée pour le cours; elle repose sur un ensemble de Cantor gras (de mesure positive) et sur le critère de Lebesgue pour l'intégrabilité à la Riemann; [voir ici](https://www.whitman.edu/Documents/Academics/Mathematics/Hardman.pdf).]{.notes}
+:::
+
+::: {.notes}
+**Faut-il faire un exercice de cette note et de quelques autres contre-exemples de fin de chapitre?**
+
+On peut se demander: si $f$ est **primitivable et intégrable**, est-ce qu'elle est continue?
+(Si c'était le cas, on pourrait simplifier le théorème.)
+Ce n'est pas le cas: $g(x) = x^2\sin(1/x)$ pour $x \in \intervaloc{0}{1}$ et $g(0) = 0$, puis $f = g'$ (c'est une variante d'un autre exemple donné en fin de chapitre, avec $g(x) = x^2\sin(1/x^2)$).
+Alors $f$ est primitivable par construction, et elle est intégrable car elle est bornée et continue partout sauf en $x = 0$.
+(Cette deuxième partie demande un argument: on peut prendre une subdivision avec $x_0 = 0$ et $x_1 = \delta$ arbitrairement petit---ce qui jouera bien avec le fait que $f$ est bornée partout---et puis une subdivision assez fine de $[\delta, 1]$ pour le reste, où $f$ est continue).
+:::
+
+::: {.notes}
+**Preuve.**
+On veut comprendre $g(b) - g(a)$.
+Pour ce faire, on écrit cette quantité comme une **somme télescopante** le long d'une subdivision.
+
+Soit $\sigma = \{a = x_0 < x_1 < \cdots < x_n = b\}$ une subdivision.
+On a:
+$$
+  g(b) - g(a) = \sum_{i = 1}^n \bigl(g(x_i) - g(x_{i - 1})\bigr).
+$$
+Pour chaque $i$, le **TAF** appliqué à $g$ sur $[x_{i - 1}, x_i]$ donne un $c_i \in \intervaloo{x_{i - 1}}{x_i}$ tel que
+$$
+  g(x_i) - g(x_{i - 1}) = g'(c_i)(x_i - x_{i - 1}) = f(c_i)(x_i - x_{i - 1}),
+$$
+car $g' = f$.
+Donc:
+$$
+  g(b) - g(a) = \sum_{i = 1}^n f(c_i)(x_i - x_{i - 1}).
+$$
+Comme $f(c_i)$ est compris entre l'infimum et le supremum de $f$ sur $\intervalcc{x_{i - 1}}{x_i}$, on obtient
+$$
+  \underline S(f, \sigma) \leq g(b) - g(a) \leq \overline S(f, \sigma).
+$$
+Cela vaut pour toute subdivision $\sigma$.
+En prenant le supremum à gauche et l'infimum à droite, on encadre donc $g(b) - g(a)$ par les intégrales inférieure et supérieure de $f$.
+Elles sont égales à $\int_a^b f(x)\,\d x$ puisque $f$ est intégrable, ce qui conclut.
+:::
+
+::: {#preuve-second-tfa .writing-space rows="18"}
+:::
+
+::: {.notes}
+Fin cours 23, 2026.
+:::
+
+:::: {.notes}
+## Complément pour les preuves
+
+::: {#lem-critere-integrabilite-darboux}
+## Critère d'intégrabilité
+Soit $f \colon [a, b] \to \RR$ bornée, avec $a < b$.
+Alors $f$ est intégrable si et seulement si, pour tout $\varepsilon > 0$, il existe une subdivision $\sigma$ de $[a, b]$ telle que
+$$
+  \overline S(f, \sigma) - \underline S(f, \sigma) < \varepsilon.
+$$
+:::
+
+::: {.onebox}
+**Preuve.**
+Supposons $f$ intégrable, et posons $I = \underline S(f) = \overline S(f)$.
+Pour $\varepsilon > 0$, par définition du supremum et de l'infimum, il existe des subdivisions $\sigma_-$ et $\sigma_+$ telles que
+$$
+  \underline S(f, \sigma_-) > I - \frac{\varepsilon}{2},
+  \qquad \overline S(f, \sigma_+) < I + \frac{\varepsilon}{2}.
+$$
+Le raffinement commun $\sigma = \sigma_- \cup \sigma_+$ vérifie donc
+$$
+  \overline S(f, \sigma) - \underline S(f, \sigma)
+  \leq \overline S(f, \sigma_+) - \underline S(f, \sigma_-) < \varepsilon.
+$$
+
+Réciproquement, supposons que l'on puisse choisir une telle subdivision pour tout $\varepsilon > 0$.
+Par le @lem-comparaison-darboux et la définition des intégrales inférieure et supérieure,
+$$
+  0 \leq \overline S(f) - \underline S(f)
+  \leq \overline S(f, \sigma) - \underline S(f, \sigma) < \varepsilon.
+$$
+Comme $\varepsilon > 0$ est arbitraire, $\underline S(f) = \overline S(f)$, donc $f$ est intégrable.
 :::
 ::::
 
-::: {#question-rectangles .block .prompt}
-**Question 1** &ensp; Pour $n = 5$, écrire les deux sommes et encadrer $\log 6$.
-:::
-
-::: {#calcul-sommes .writing-space rows="11"}
-:::
-
-::: {.instructor}
-Utiliser la décroissance de $f$. Les hauteurs des rectangles bleus sont les valeurs aux extrémités droites. Pour $n=5$, on obtient $\frac{29}{20}\leq\log 6\leq\frac{137}{60}$.
-:::
-
-::: {#lemme-raffinement .block .theorem}
-[Lemme · Raffinement]{.eyebrow}
-
-Soit $f\colon [a,b]\to\mathbb R$ bornée. Si on ajoute un point à une subdivision $\sigma$ pour obtenir $\sigma'$, alors
-
-$$
-\underline S(f,\sigma) \leq \underline S(f,\sigma')
-\leq \overline S(f,\sigma') \leq \overline S(f,\sigma).
-$$
-:::
-
-::: {#preuve-raffinement .writing-space rows="15"}
-:::
-
-::: {.instructor}
-Dessiner le rectangle avant et après l’ajout du point. Sur chacun des deux sous-intervalles, l’infimum ne peut que croître et le supremum ne peut que décroître.
-:::
-
-::: {#question-limite .block .prompt}
-**Question 2** &ensp; Revenons à $f(x)=1/x$. Que vaut la différence entre les deux sommes pour $n$ quelconque ? Que se passe-t-il lorsque $n\to+\infty$ ?
-:::
-
-::: {.instructor}
-Les termes intermédiaires s’annulent. L’écart vaut $\frac{5}{n}(1-\frac16)=\frac{25}{6n}$. Attention, passer de $n$ à $n+1$ ne donne en général pas un raffinement.
-:::
-
 :::::
+
+[Page de test · Sommes de Darboux](test.html){.test-link}

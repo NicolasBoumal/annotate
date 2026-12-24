@@ -1,0 +1,74 @@
+---
+pagetitle: "Sommes de Darboux · Analyse I"
+---
+
+::::: {#integration-darboux .lecture}
+
+::: {#introduction .block}
+[Analyse I]{.course} [Chapitre 6 · Intégration]{.chapter}
+
+# Sommes de Darboux
+
+Comment encadrer l’aire sous une courbe à l’aide de rectangles ?
+:::
+
+:::: {#rectangles-darboux .block .example}
+::: {.statement}
+[Exemple]{.eyebrow}
+
+Considérons $f(x) = 1/x$ sur $[1, 6]$. Découpons cet intervalle en $n$ parties de même longueur.
+
+[Somme inférieure]{.lower} et [somme supérieure]{.upper} encadrent l’intégrale de $f$.
+
+<label for="n">Nombre de rectangles</label>
+
+<input id="n" type="range" min="1" max="25" value="5"> <output id="count" for="n">5</output>
+:::
+
+::: {.figure}
+<svg id="plot" viewBox="0 0 400 216" role="img" aria-label="Rectangles inférieurs en bleu, supplément de la somme supérieure en rose"></svg>
+
+<div id="bounds" aria-live="polite"></div>
+:::
+::::
+
+::: {#question-rectangles .block .prompt}
+**Question 1** &ensp; Pour $n = 5$, écrire les deux sommes et encadrer $\log 6$.
+:::
+
+::: {#calcul-sommes .writing-space rows="11"}
+:::
+
+::: {.instructor}
+Utiliser la décroissance de $f$. Les hauteurs des rectangles bleus sont les valeurs aux extrémités droites. Pour $n=5$, on obtient $\frac{29}{20}\leq\log 6\leq\frac{137}{60}$.
+:::
+
+::: {#lem-raffinement}
+## Raffinement
+
+Soit $f\colon [a,b]\to\mathbb R$ bornée. Si on ajoute un point à une subdivision $\sigma$ pour obtenir $\sigma'$, alors
+
+$$
+\underline S(f,\sigma) \leq \underline S(f,\sigma')
+\leq \overline S(f,\sigma') \leq \overline S(f,\sigma).
+$$
+:::
+
+::: {#preuve-raffinement .writing-space rows="15"}
+:::
+
+::: {.instructor}
+Dessiner le rectangle avant et après l’ajout du point. Sur chacun des deux sous-intervalles, l’infimum ne peut que croître et le supremum ne peut que décroître.
+:::
+
+::: {#question-limite .block .prompt}
+**Question 2** &ensp; Revenons à $f(x)=1/x$. Que vaut la différence entre les deux sommes pour $n$ quelconque ? Que se passe-t-il lorsque $n\to+\infty$ ?
+:::
+
+::: {.instructor}
+Les termes intermédiaires s’annulent. L’écart vaut $\frac{5}{n}(1-\frac16)=\frac{25}{6n}$. Attention, passer de $n$ à $n+1$ ne donne en général pas un raffinement.
+:::
+
+:::::
+
+[Retour au chapitre 6](index.html){.test-link}

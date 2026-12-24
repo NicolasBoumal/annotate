@@ -2,7 +2,7 @@ import {test, expect} from '@playwright/test';
 
 test('browser pen capture, automatic laser, control interaction and touch scrolling',async({page,context})=>{
   const session=await context.newCDPSession(page);
-  await page.goto('/');
+  await page.goto('/test.html');
   const paper=page.locator('#calcul-sommes .paper');
   await paper.evaluate(el=>el.scrollIntoView({block:'center'}));
   async function pen(x,y,dx,dy) {
@@ -39,7 +39,7 @@ test('browser pen capture, automatic laser, control interaction and touch scroll
 test('pinch zoom and two-axis touch panning keep the toolbar in screen coordinates',async({page,context})=>{
   const session=await context.newCDPSession(page);
   await session.send('Emulation.setDeviceMetricsOverride',{width:1024,height:820,mobile:true,deviceScaleFactor:1});
-  await page.goto('/');
+  await page.goto('/test.html');
   const paper=page.locator('#calcul-sommes .paper');
   await paper.evaluate(el=>el.scrollIntoView({block:'center'}));
   const metrics=()=>page.evaluate(()=>{

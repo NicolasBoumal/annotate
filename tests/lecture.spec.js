@@ -1,6 +1,6 @@
 import {test, expect} from '@playwright/test';
 const paper='#calcul-sommes .paper';
-async function ready(page,url='/') {
+async function ready(page,url='/test.html') {
   page.on('pageerror',error=>console.error(error));
   await page.goto(url);
   await expect(page.locator('.lecture')).toHaveAttribute('data-ready','true');
@@ -95,7 +95,7 @@ test('insertion, resizing, stable scroll, backup and restore',async({page,browse
   await other.close();
 });
 test('real mouse pointer capture in test mode and narrow screens',async({page})=>{
-  await ready(page,'/?mouse=1');
+  await ready(page,'/test.html?mouse=1');
   await page.locator(paper).evaluate(el=>el.scrollIntoView({block:'center'}));
   const r=await page.locator(paper).boundingBox();
   await page.mouse.move(r.x+18,r.y+20);

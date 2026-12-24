@@ -1,6 +1,6 @@
 # Annotate
 
-A scrolling, pencil-first Quarto lecture. The demo in [index.qmd](index.qmd) explores Darboux sums in French. It has two prepared writing spaces, an interactive figure and room to insert more spaces during class.
+A scrolling, pencil-first Quarto lecture. [The main page](index.qmd) covers MATH-100 chapter 6, courses 22 and 23 of 2026, from subdivisions to the second fundamental theorem of calculus. Use the **Cours 23** link to jump to the second lecture. The original [Darboux sums demo](test.qmd) remains at `test.html` with its interactive figure and separate handwriting.
 
 For design decisions, open questions, deferred features and iPad feedback, see [Development notes](DEVELOPMENT.md). [AGENTS.md](AGENTS.md) explains how to keep that record current.
 
@@ -22,7 +22,7 @@ quarto render
 python -m http.server 8000 --bind 127.0.0.1 --directory _site
 ```
 
-Open [the mouse-enabled demo](http://127.0.0.1:8000/?mouse=1) on the computer. Omit `?mouse=1` for the normal Pencil-only page. Serve the generated `_site` directory over HTTP or HTTPS. Opening the HTML file directly can block JavaScript modules.
+On the computer, open the [chapter](http://127.0.0.1:8000/?mouse=1) or [test page](http://127.0.0.1:8000/test.html?mouse=1) with mouse input enabled. Omit `?mouse=1` for the normal Pencil-only page. Serve the generated `_site` directory over HTTP or HTTPS. Opening the HTML file directly can block JavaScript modules.
 
 For a quick iPad test on a **trusted private network**, use `ipconfig` to find the computer's Wi-Fi IPv4 address. Replace the example address below with it.
 
@@ -53,24 +53,27 @@ For offline use, open the HTTPS lecture once, wait for **Cours disponible hors c
 
 ## Write a lesson
 
-Keep a single outer `.lecture` div with a durable ID. Give each direct child `.block` and `.writing-space` its own explicit ID. Use the existing theorem or definition label for a statement.
+Keep a single outer `.lecture` div with a durable ID. Use ordinary Quarto statement IDs (`#def-`, `#lem-`, `#prp-`, `#thm-`, `#cor-`). Quarto generates the titles, numbers and cross-references. Each top-level statement automatically provides an insertion point. Give other insertable blocks and prepared grids their own IDs. Use `.notes` on a div or inline span for instructor material.
 
 ```markdown
 :::: {#chapitre-integration .lecture}
 
-::: {#thm-fondamental .block}
+::: {#thm-fondamental}
+## Premier théorème fondamental
 Soit $f$ continue sur $[a,b]$. …
 :::
 
 ::: {#preuve-fondamental .writing-space rows="12"}
 :::
 
-::: {.instructor}
+::: {.notes}
 Commencer par un dessin.
 :::
 
 ::::
 ```
+
+[Shared math macros](assets/math-macros.html) are included before each page by [_quarto.yml](_quarto.yml). Add course commands there with KaTeX’s `\gdef` so existing formulas such as `$f \colon [a,b] \to \RR$` can be copied directly. Add new pages to the Quarto render list and the [offline manifest](tools/offline.mjs). Link to rendered `.html` paths in this default Quarto project.
 
 Keep these IDs when editing or reordering. New live spaces receive a random ID and store the ID of the preceding authored block or space, plus their order in that gap. Adding a prepared space later leaves existing IDs intact. A missing anchor triggers a warning instead of attaching handwriting elsewhere. A timestamp belongs to the exported backup.
 
