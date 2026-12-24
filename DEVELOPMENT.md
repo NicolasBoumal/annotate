@@ -13,9 +13,10 @@ The benchmark is the feel of writing in Goodnotes with an Apple Pencil. Test sma
 | Decision | Why it matters in class |
 | --- | --- |
 | Use ordinary Quarto HTML with local KaTeX and a continuous page. Leave out slide boundaries, page breaks and separate PDF profiles. | The lecturer can scroll from a statement to a proof or a live illustration without changing modes. |
-| Keep class boundaries out of chapter content and navigation. The lecturer can mark a stopping point by hand on a grid. | Pacing changes from year to year. The chapter ID identifies the annotated document across multiple meetings. |
+| Preserve dated pauses and lecture endings as ordinary instructor notes (`.notes`). Keep them out of headings and navigation. | The notes record how far the class got each year while the chapter remains continuous. |
 | Preserve the chapter’s Quarto statement IDs, headings, references, formulas and instructor notes. Style the generated theorem elements with a blue rule, pale fill and square corners. | Quarto handles French statement titles and numbering. The same IDs anchor handwritten work. Shared KaTeX definitions keep the math portable. |
 | Put the stable chapter ID in YAML as `annotation-id`. Recognize labelled Quarto statements and `.onebox` elements as insertion points automatically. | A short source file needs no outer fence or duplicate `.block` class. Grid positions survive changes to the text and statement numbering. |
+| Use stable descriptive IDs for statements, prepared grids and most `.onebox` elements. Leave section titles plain. Put a prepared grid directly below a title when writing is planned. | Saved ink follows the ID through edits and reordering. Unlabelled boxes are valid and need no build warning. |
 | Scope required and optional reading with `.toread` and `.toread-optional` fences. An initial level-two heading supplies an optional title. | The label stays visible even without a title. Required material starts open and optional material starts closed. Both retain ordinary statement styling and handwriting when folded. Links open the relevant reading. |
 | Reserve drawing, erasing and lasso gestures for the Pencil. Fingers pan and pinch. Keep the toolbar pinned to the visible viewport. | Zooming in to write a subscript should leave the tools within reach and the ink undisturbed. Mouse input is opt-in for desktop testing with `?mouse=1`. |
 | Default to a vertical toolbar on the left. Offer the horizontal top layout under **•••** and remember the choice locally across lectures. | This leaves more vertical room for proofs. The left toolbar uses two columns on short screens. Switching placement preserves the reading position and active tool. |
@@ -27,7 +28,7 @@ The benchmark is the feel of writing in Goodnotes with an Apple Pencil. Test sma
 
 ## Open questions
 
-1. **Labelling practice.** Prefer stable, descriptive labels on statements, prepared grids and other places where writing is likely. A live grid stores the preceding anchor and its own random ID. Open questions include whether to offer authoring assistance for unlabeled material and how to migrate deliberately renamed or removed anchors. Avoid matching by text or position alone.
+1. **Renamed or removed IDs.** How should we migrate deliberately retired anchors in general? Existing backups with grids under the three former chapter headings use an explicit mapping to the following statements. Avoid guessing from text or position.
 2. **Fullscreen.** Keep the button for now. If the iPad gesture issue below makes it unused in class, consider reclaiming the toolbar space.
 3. **Synchronization.** Is manual off-device backup sufficient over a semester? Firestore was one possibility. No provider has been chosen. Any future sync should preserve offline editing and a way to recover independently.
 4. **Instructor privacy.** Is a separate synchronized audience view worth the complexity? Ordinary screen mirroring shows the same pixels. The current notes toggle is a convenience. Anyone with the HTML can read the notes. A genuinely private arrangement would need to keep notes out of the student-facing files.

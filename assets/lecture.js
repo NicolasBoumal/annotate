@@ -1,20 +1,11 @@
 import './figure.js';
-import {columns, authoredBlocks, fresh, validate, openStorage, read, save, download} from './storage.js';
+import {columns, authoredBlocks, formerHeadings, fresh, validate, openStorage, read, save, download} from './storage.js';
 import {input, svgNode, paint} from './ink.js';
 import {toolbar,keepPosition} from './toolbar.js';
 
 const root=document.querySelector('.lecture');
 const byId=id=>document.getElementById(id);
 const ui=toolbar();
-// Put an explicitly labelled reading title's insertion point just inside
-// the fold. A title alone never needs an ID or a writing space.
-for(const title of root.querySelectorAll('summary > .reading-title.block[id]')) {
-  const summary=title.parentElement;
-  summary.id=title.id;
-  summary.classList.add('block');
-  title.removeAttribute('id');
-  title.classList.remove('block');
-}
 const authored=authoredBlocks(root);
 
 // Open the enclosing reading before the browser follows a reference, even
@@ -177,15 +168,22 @@ function slot(node,anchor,preceding) {
 function arrange() {
   // All insertion handles take zero layout space. Rebuild only the live nodes.
   root.querySelectorAll('.slot, .writing-space.live').forEach(el=>el.remove());
+  function showLive(s,place) {
+    const el=document.createElement('div');
+    el.id=s.id; el.className='writing-space live';
+    place(el);
+    render(s);
+    return slot(el,s.after,s.id);
+  }
   for(const node of authored) {
     if(node.classList.contains('writing-space')) render(space(node.id));
     let cursor=slot(node,node.id,null);
     for(const s of data.spaces.filter(s=>s.after===node.id)) {
-      const el=document.createElement('div');
-      el.id=s.id; el.className='writing-space live';
-      cursor.after(el); render(s);
-      cursor=slot(el,node.id,s.id);
+      cursor=showLive(s,el=>cursor.after(el));
     }
+  }
+  for(const [id,next] of formerHeadings(root)) {
+    for(const s of data.spaces.filter(s=>s.after===id)) showLive(s,el=>next.before(el));
   }
 }
 

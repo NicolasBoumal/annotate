@@ -52,7 +52,7 @@ test('native Quarto statements anchor new grids, with independent offline chapte
   expect(await page.evaluate(()=>[...document.images].every(img=>img.naturalWidth))).toBe(true);
 });
 
-test('a saved grid at the former course boundary stays before Encadrement',async({page})=>{
+test('old grids survive the removal of the course divider and heading anchors',async({page})=>{
   await page.goto('/');
   await expect(page.locator('#chapitre6')).toHaveAttribute('data-ready','true');
   const backup=await page.evaluate(async()=>{
@@ -61,12 +61,20 @@ test('a saved grid at the former course boundary stays before Encadrement',async
     const index=data.spaces.findIndex(s=>s.id==='preuve-modification');
     const stroke={tool:'pen',color:'#03468F',width:.105,points:[[3,3,.5,0]]};
     data.spaces.splice(index+1,0,{id:'live-'+'a'.repeat(32),after:'cours-23',rows:8,strokes:[stroke]});
+    for(const [i,after] of ['proprietes-integrale','integration-morceaux','integration-derivation'].entries()) {
+      data.spaces.push({id:'live-'+String(i).repeat(32),after,rows:8,strokes:[stroke]});
+    }
     return data;
   });
   page.on('dialog',dialog=>dialog.accept());
   await page.locator('#file').setInputFiles({name:'old.json',mimeType:'application/json',buffer:Buffer.from(JSON.stringify(backup))});
   await expect(page.locator('#preuve-modification + .slot + .live .paper path')).toHaveCount(1);
   await expect(page.locator('.live + .slot + #prp-encadrement-integrale')).toHaveCount(1);
+  await expect(page.locator('#save-status')).toHaveText('Enregistré sur cet appareil');
+  await page.reload();
+  for(const id of ['prp-linearite-integrale','def-continue-par-morceaux','def-primitive']) {
+    await expect(page.locator('.live:has(+ .slot + #'+id+') .paper path')).toHaveCount(1);
+  }
 });
 
 test('readings scope required material and open on a cross-reference',async({page})=>{
@@ -76,7 +84,8 @@ test('readings scope required material and open on a cross-reference',async({pag
   await expect(page.locator('.toread > details[open]')).toHaveCount(5);
   await expect(page.locator('.reading .reading-label')).toHaveText(Array(5).fill('À lire'));
   await expect(page.locator('.reading .reading-title')).toHaveText('Intégration des fonctions continues par morceaux');
-  await expect(page.locator('#integration-morceaux + .slot')).toHaveCount(1);
+  await expect(page.locator('.lecture > h2')).toHaveCount(2);
+  await expect(page.locator('.lecture h2 + .slot, .reading > summary + .slot')).toHaveCount(0);
   await expect(page.locator('.reading #cor-parties-max-integrables')).toHaveCount(0);
   await expect(page.locator('.reading #prp-unicite-primitive')).toHaveCount(0);
   const reading=page.locator('details').filter({has:page.locator('#thm-chasles')});

@@ -33,7 +33,7 @@ h1 { margin:.12em 0; font-size:clamp(36px,4.9vw,62px); font-weight:normal; lette
 .theorem { border-left:4px solid var(--blue); background:#f0f5fb; padding:22px 26px }
 .theorem-title { display:block; font:700 clamp(14px,1.52vw,17px)/1.45 var(--ui); letter-spacing:.075em; text-transform:uppercase; color:var(--blue); margin-bottom:.65em }
 .lecture [id] { scroll-margin-top:calc(var(--bar-height,56px) + var(--bar-gap) + 18px) }
-.lecture h2 { font-size:1.55em; font-weight:normal; letter-spacing:-.02em; line-height:1.2; margin:.45em 0 0 }
+.lecture h2 { font-size:1.55em; font-weight:normal; letter-spacing:-.02em; line-height:1.2; margin:.45em 0 .65em }
 .lecture a,.test-link { color:var(--blue); text-underline-offset:.18em; text-decoration-color:#8caac9 }
 .test-link { display:block; width:fit-content; margin:0 auto 2em; font:15px var(--ui) }
 /* A reading is a region. Leave theorem, proof and paper styles intact. */

@@ -11,6 +11,17 @@ export function authoredBlocks(root) {
   return root.querySelectorAll(':is(.lecture, details.reading) > :is(.block, .onebox[id], .theorem[id], .writing-space:not(.live))');
 }
 
+// Grids saved under retired chapter headings belong just before the
+// following statement. Only accept a legacy key if that statement remains.
+export function formerHeadings(root) {
+  if(root.id!=='chapitre6') return [];
+  return [
+    ['proprietes-integrale','prp-linearite-integrale'],
+    ['integration-morceaux','def-continue-par-morceaux'],
+    ['integration-derivation','def-primitive']
+  ].map(([id,next])=>[id,root.querySelector('#'+next)]).filter(([,target])=>target);
+}
+
 export function fresh(root) {
   const spaces = [];
   const ids = new Set();
@@ -30,6 +41,7 @@ export function fresh(root) {
 export function validate(data, root) {
   const template = fresh(root);
   const known = new Set([...authoredBlocks(root)].map(e => e.id));
+  for(const [id] of formerHeadings(root)) known.add(id);
   const required = new Set(template.authored);
   const seen = new Set();
   const fail = () => { throw Error('Sauvegarde incompatible ou incomplète. Aucune modification.'); };

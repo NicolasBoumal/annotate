@@ -87,13 +87,29 @@ Commencer par un dessin.
 :::::
 ```
 
-Quarto generates the titles, numbers and cross-references for ordinary statement IDs (`#def-`, `#lem-`, `#prp-`, `#thm-`, `#cor-`). These statements, labelled `.onebox` elements and prepared grids automatically offer insertion points. For a plain paragraph or group where you want to insert a grid, use a labelled `.block` div. A box without an ID still displays normally. Give each prepared grid its own durable ID. Use `.notes` on a div or inline span for instructor material.
+### Choosing stable IDs
 
-Required `.toread` material starts expanded with **À lire**. Optional `.toread-optional` material starts collapsed with **Lecture facultative**. Either fence may begin with a `##` heading. Omit it to show only the label. An explicitly marked heading such as `## Exemple {#titre-exemple .block}` also provides an insertion point just inside the reading. Statements and grids can go directly inside either fence. Folding preserves ink, and a link into a closed reading opens it.
+**Keep each ID attached to the same material across revisions.** Choose a descriptive name such as `#question-raffinement`. Keep it even if you reword the question, move it or change its number. Avoid names based on paragraph text, slide numbers or position. Never reuse an old ID for unrelated material, since saved handwriting would follow it.
+
+- Give every Quarto statement its usual label (`#def-`, `#lem-`, `#prp-`, `#thm-`, `#cor-`). Quarto generates the titles, numbers and references.
+- Label `.onebox` elements by default. Labelled boxes and statements offer an insertion point automatically. An unlabelled box renders normally without an insertion point or a build warning.
+- Give every prepared `.writing-space` its own ID. Each can also anchor more handwritten work.
+- Leave ordinary paragraphs and section titles alone by default. Use a labelled `.block` for a paragraph or group if you want to insert a grid there during class. For planned writing under a heading, put a prepared grid directly below it.
+
+```markdown
+## Propriétés de l'intégrale
+
+::: {#dessin-proprietes .writing-space rows="8"}
+:::
+```
+
+Use `.notes` on a div or inline span for instructor material.
+
+Required `.toread` material starts expanded with **À lire**. Optional `.toread-optional` material starts collapsed with **Lecture facultative**. Either fence may begin with a `##` heading. Omit it to show only the label. Statements and grids can go directly inside either fence. Folding preserves ink, and a link into a closed reading opens it.
 
 [Shared math macros](assets/math-macros.html) are included before each page by [_quarto.yml](_quarto.yml). Add course commands there with KaTeX’s `\gdef` so existing formulas such as `$f \colon [a,b] \to \RR$` can be copied directly. Add new pages to the Quarto render list and the [offline manifest](tools/offline.mjs). Link to rendered `.html` paths in this default Quarto project.
 
-Keep these IDs when editing or reordering. New live spaces receive a random ID and store the ID of the preceding authored block or space, plus their order in that gap. Adding a prepared space later leaves existing IDs intact. A missing anchor triggers a warning instead of attaching handwriting elsewhere. A timestamp belongs to the exported backup.
+New live spaces receive a random ID and store the ID of the preceding authored block or space, plus their order in that gap. Adding a prepared space later leaves existing IDs intact. A missing anchor triggers a warning instead of attaching handwriting elsewhere. A timestamp belongs to the exported backup.
 
 Grid squares are the coordinate system. Each space is 44 squares wide, based on a 256 mm writing area and a 5.77 mm grid. CSS draws the grid independently. Each stroke stores its tool, color, width and a sequence of `[x, y, pressure, elapsedMilliseconds]` samples. [perfect-freehand](https://github.com/steveruizok/perfect-freehand) converts those samples into SVG outlines. This leaves the source strokes available for a future annotated document export.
 

@@ -219,6 +219,10 @@ $$
 Aussi, pour $a = b$, on définit $\underline S(f) = \overline S(f) = \int f = 0$. [Nécessaire car il n'y a pas de subdivision de $[a, a]$, or $f \colon [a, a] \to \RR$ est continue: on veut qu'elle soit intégrable. On aurait aussi pu (plus haut) définir que $\{a\}$ est l'unique subdivision de $[a, a]$ et dire que son "pas" est nul: cela suffit pour que les conventions ici émergent comme des conséquences. L'avantage d'écrire les conventions ici est qu'elles constituent les conséquences qu'on souhaite avoir, donc autant les écrire explicitement.]{.notes}
 :::
 
+::: {.notes}
+PAUSE en 2026.
+:::
+
 ::: {#question-fonction-bornee .onebox .purple}
 **Question.**
 Est-ce que toutes les fonctions bornées sont intégrables?
@@ -351,9 +355,7 @@ $$
 
 :::::
 
-::: {#proprietes-integrale .block}
 ## Propriétés de l'intégrale
-:::
 
 ::: {#prp-linearite-integrale}
 ## Linéarité
@@ -437,6 +439,10 @@ $$
 :::
 
 ::: {#preuve-modification .writing-space rows="14"}
+:::
+
+::: {.notes}
+Fin cours 22, 2026
 :::
 
 ::: {#prp-encadrement-integrale}
@@ -604,7 +610,7 @@ Comme $\varepsilon > 0$ est arbitraire, ils sont égaux.
 :::::
 
 ::::: {.toread}
-## Intégration des fonctions continues par morceaux {#integration-morceaux .block}
+## Intégration des fonctions continues par morceaux
 
 ::: {.notes}
 Le cas spécial $a = b$ permet d'accepter $f \colon \{a\} \to \RR$ (qui est continue) comme étant continue par morceaux.
@@ -652,9 +658,7 @@ La relation de Chasles permet de réunir les segments et d'obtenir la formule (@
 
 :::::
 
-::: {#integration-derivation .block}
 ## Relation entre intégration et dérivation
-:::
 
 ::: {#def-primitive}
 Soient $I$ un intervalle non réduit à un point et $f \colon I \to \RR$.
@@ -663,6 +667,10 @@ $$
   g'(x) = f(x), \qquad \forall x \in I.
 $$
 On dit que $f$ est *primitivable* s'il existe une primitive de $f$.
+:::
+
+::: {.notes}
+PAUSE en 2026.
 :::
 
 ::: {.notes}
@@ -833,6 +841,10 @@ Elles sont égales à $\int_a^b f(x)\,\d x$ puisque $f$ est intégrable, ce qui 
 :::
 
 ::: {#preuve-second-tfa .writing-space rows="18"}
+:::
+
+::: {.notes}
+Fin cours 23, 2026.
 :::
 
 [Page de test · Sommes de Darboux](test.html){.test-link}
