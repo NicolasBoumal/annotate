@@ -69,7 +69,7 @@ test('old grids survive the removal of the course divider and heading anchors',a
   page.on('dialog',dialog=>dialog.accept());
   await page.locator('#file').setInputFiles({name:'old.json',mimeType:'application/json',buffer:Buffer.from(JSON.stringify(backup))});
   await expect(page.locator('#preuve-modification + .slot + .live .paper path')).toHaveCount(1);
-  await expect(page.locator('.live + .slot + #prp-encadrement-integrale')).toHaveCount(1);
+  await expect(page.locator('.live + .slot + .notes + #prp-encadrement-integrale')).toHaveCount(1);
   await expect(page.locator('#save-status')).toHaveText('Enregistré sur cet appareil');
   await page.reload();
   for(const id of ['prp-linearite-integrale','def-continue-par-morceaux','def-primitive']) {
@@ -88,6 +88,10 @@ test('readings scope required material and open on a cross-reference',async({pag
   await expect(page.locator('.lecture h2 + .slot, .reading > summary + .slot')).toHaveCount(0);
   await expect(page.locator('.reading #cor-parties-max-integrables')).toHaveCount(0);
   await expect(page.locator('.reading #prp-unicite-primitive')).toHaveCount(0);
+  const outside=await page.locator('#prp-encadrement-integrale').boundingBox();
+  const inside=await page.locator('.reading #prp-partie-positive-integrable').boundingBox();
+  expect(inside.x).toBeCloseTo(outside.x,1);
+  expect(inside.width).toBeCloseTo(outside.width,1);
   const reading=page.locator('details').filter({has:page.locator('#thm-chasles')});
   await reading.locator('summary').click();
   await expect(page.locator('#thm-chasles')).toBeHidden();
