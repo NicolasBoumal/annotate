@@ -38,6 +38,7 @@ The benchmark is the feel of writing in Goodnotes with an Apple Pencil. Test sma
 
 - **Public and staff builds.** Today the public HTML includes instructor notes, hidden by default. Anyone can reveal them or read the page source. If the project moves to GitLab, plan for two builds from the same private source. The public build should strip both inline and block `.notes` entirely and exclude any source files or other published artifacts that contain them. The staff build should restrict access to staff and retain the current toggle, with notes hidden by default.
 
+- **Print layout.** Browser printing already hides the toolbar and reclaims its space in either position. A dedicated print layout is deferred.
 - **Annotated document export** is an eventual requirement. Preserve the lecture order, inserted grids and editable stroke samples so a readable document can be produced later. Today's JSON backup is for restoration.
 - **Live polling** should use the existing `../schoen-poll` system. How to display its results in the lecture remains open.
 - **Numbering in optional readings** is low priority. Investigate leaving optional statements unnumbered so moving or removing them cannot renumber the main text. Consider how to refer to them by name. Keep Quarto numbering everywhere for now.

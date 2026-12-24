@@ -205,3 +205,8 @@ body[data-toolbar=left] .notice { left:calc(50% + var(--rail)/2); max-width:calc
 @media(min-resolution:2dppx) {
   .paper { background-image:linear-gradient(to right,#d4d4d4 .5px,transparent .5px),linear-gradient(to bottom,#d4d4d4 .5px,transparent .5px) }
 }
+
+@media print {
+  body[data-toolbar] .screen-tools { display:none }
+  body[data-toolbar] { padding-left:0; padding-top:0 }
+}

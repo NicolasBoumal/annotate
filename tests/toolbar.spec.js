@@ -49,6 +49,21 @@ test('left is the default and the placement follows the lecturer across pages',a
 });
 
 for(const side of ['left','top']) {
+  test(side+' toolbar and open menu disappear only in print',async({page})=>{
+    await page.goto('/test.html');
+    if(side==='top') { await page.click('#more'); await page.click('#placement'); }
+    await expect(page.locator('body')).toHaveAttribute('data-toolbar',side);
+    await page.click('#more');
+    await expect(page.locator('.menu')).toBeVisible();
+    await page.emulateMedia({media:'print'});
+    await expect(page.locator('.bar')).toBeHidden();
+    await expect(page.locator('.menu')).toBeHidden();
+    await expect(page.locator('body')).toHaveCSS(side==='left'?'padding-left':'padding-top','0px');
+    await expect(page.locator('#calcul-sommes .paper')).toBeVisible();
+    await page.emulateMedia({media:'screen'});
+    await expect(page.locator('.bar')).toBeVisible();
+  });
+
   test(side+' toolbar and menu fit in portrait, landscape and short windows',async({page})=>{
     await page.goto('/test.html');
     if(side==='top') { await page.click('#more'); await page.click('#placement'); }
