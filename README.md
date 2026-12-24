@@ -2,6 +2,8 @@
 
 A scrolling, pencil-first Quarto lecture. The demo in [index.qmd](index.qmd) explores Darboux sums in French. It has two prepared writing spaces, an interactive figure and room to insert more spaces during class.
 
+For design decisions, open questions, deferred features and iPad feedback, see [Development notes](DEVELOPMENT.md). [AGENTS.md](AGENTS.md) explains how to keep that record current.
+
 ## Publish with GitHub Pages
 
 In [Settings → Pages](https://github.com/NicolasBoumal/annotate/settings/pages), set **Build and deployment → Source** to **GitHub Actions** once. The [workflow](.github/workflows/pages.yml) runs on pushes to `main`. It installs dependencies from the lockfile, runs Quarto and publishes only `_site/`. Keep the generated files out of Git.
@@ -33,7 +35,7 @@ Open `http://192.168.1.23:8000/` on the iPad with the same substitution. This ex
 ## Teach
 
 - The toolbar stays at the top of the visible screen while you pinch and pan. The four corners next to ••• toggle **Plein écran** in browsers that support it. Use the same button to exit.
-  - **Revisit after iPad testing.** In both Safari and Chrome, pinching to zoom in or out can unexpectedly exit fullscreen. Keep the button for now and consider removing it to free up toolbar space if it goes unused during lectures.
+  - In Safari and Chrome on iPad, pinching to zoom can unexpectedly exit fullscreen. The toolbar also works in ordinary browser mode.
 - Write on a grid with the pen or highlighter. Fingers should pan and pinch. The eraser removes whole strokes. The two arrows undo and redo changes across the chapter.
 - Choose **Lasso** between the eraser and laser. Trace a freehand loop with the Pencil. Any ink inside selects that entire stroke, including dots and highlights. Drag inside the loop or on any selected stroke to move the group within the grid. Tap the selection for **Supprimer** and color choices. Mixed selections have separate pen and highlighter palettes. Each move, color change or deletion takes one undo. Tap elsewhere with the Pencil or switch tools to deselect.
 - Outside the grid, the pen becomes a temporary laser. Controls such as the slider remain usable. Select the laser explicitly to point over the grid or figure controls. The toolbar remains interactive.
@@ -70,13 +72,11 @@ Commencer par un dessin.
 ::::
 ```
 
-**For the next design discussion**, revisit how to identify prepared and live spaces when a lesson changes between lectures.
-
 Keep these IDs when editing or reordering. New live spaces receive a random ID and store the ID of the preceding authored block or space, plus their order in that gap. Adding a prepared space later leaves existing IDs intact. A missing anchor triggers a warning instead of attaching handwriting elsewhere. A timestamp belongs to the exported backup.
 
 Grid squares are the coordinate system. Each space is 44 squares wide, based on a 256 mm writing area and a 5.77 mm grid. CSS draws the grid independently. Each stroke stores its tool, color, width and a sequence of `[x, y, pressure, elapsedMilliseconds]` samples. [perfect-freehand](https://github.com/steveruizok/perfect-freehand) converts those samples into SVG outlines. This leaves the source strokes available for a future annotated document export.
 
-Quarto renders formulas with KaTeX. The build bundles the drawing library, KaTeX, its fonts and both licenses locally, then generates a versioned offline cache. The lecture has no runtime CDN or server API dependency. Future polling can use Schoen Poll's results view. A private projector view would need a separate synchronized window and a presentation build that omits notes.
+Quarto renders formulas with KaTeX. The build bundles the drawing library, KaTeX, its fonts and both licenses locally, then generates a versioned offline cache. The lecture has no runtime CDN or server API dependency.
 
 ## Browser checks
 

@@ -1,0 +1,54 @@
+# Annotate development notes
+
+Last reviewed 2026-12-24. See the [README](README.md) for running, teaching with and publishing the demo. This file records the design choices behind it and what remains unsettled.
+
+## Vision
+
+Teach mathematics live from a single scrolling Quarto chapter on an iPad. Write a proof under its theorem, make space for a student's question, then return to an earlier calculation with the handwriting intact. Interactive figures and polls should fit into that same flow.
+
+The benchmark is the feel of writing in Goodnotes with an Apple Pencil. Test small mathematical symbols, fast strokes and navigation during an explanation before adding more tools. The French Darboux sums lesson in [index.qmd](index.qmd) is a short test case from MATH-100. The original course and its PDF workflow live separately in `../math100-private`.
+
+## Decisions and rationale
+
+| Decision | Why it matters in class |
+| --- | --- |
+| Use ordinary Quarto HTML with local KaTeX and a continuous page. Leave out slide boundaries, page breaks and separate PDF profiles. | The lecturer can scroll from a statement to a proof or a live illustration without changing modes. |
+| Reserve drawing, erasing and lasso gestures for the Pencil. Fingers pan and pinch. Keep the toolbar pinned to the visible viewport. | Zooming in to write a subscript should leave the tools within reach and the ink undisturbed. Mouse input is opt-in for desktop testing with `?mouse=1`. |
+| Allow both prepared grids in Markdown and spontaneous grids between blocks. Show insertion handles only in insertion mode. Preserve the reading position during layout changes. | The lecturer can make room for an unexpected explanation without permanent controls between paragraphs or a distracting jump. |
+| Match the course grid and familiar pen and highlighter palettes. Draw the grid in CSS, independently of the ink. Only remove empty rows. | Writing stays aligned as the view changes. Shortening a grid cannot hide or discard handwriting. |
+| Erase whole strokes. A freehand lasso selects an entire stroke on even a small overlap. Keep moves within the original grid. | A fraction bar or letter moves as a unit. Dragging stops the group together at the edge. A tap offers deletion and separate pen and highlighter colors. Each edit takes one undo. |
+| Use a temporary laser across the viewport. Pen and highlighter automatically point outside grids, except over interactive controls. Explicit laser mode can point over figures and grids. | A lecturer can point at a formula and still operate a slider. Laser trails never enter the saved work. |
+| Work offline after the first successful cache and keep portable JSON export and import. | A network outage should not interrupt class. A backup saved off the device and the corresponding lecture source are needed to recover from device loss or cleared browser data. |
+
+## Open questions
+
+1. **Discuss identifiers next.** How should annotations follow edits to a chapter between lectures? The prototype uses explicit Markdown IDs for prepared spaces and blocks. A live space has a random ID, the preceding authored anchor and an order within that gap. Reordering with stable IDs works. A missing required space or live anchor triggers a warning. Consider whether a theorem label plus an ordinal would simplify authoring and what would happen if a new space were inserted before an old one. No migration policy has been agreed. Timestamps currently date backups.
+2. **Fullscreen.** Keep the button for now. If the iPad gesture issue below makes it unused in class, consider reclaiming the toolbar space.
+3. **Synchronization.** Is manual off-device backup sufficient over a semester? Firestore was one possibility. No provider has been chosen. Any future sync should preserve offline editing and a way to recover independently.
+4. **Instructor privacy.** Is a separate synchronized audience view worth the complexity? Ordinary screen mirroring shows the same pixels. The current notes toggle is a convenience. Anyone with the HTML can read the notes. A genuinely private arrangement would need to keep notes out of the student-facing files.
+
+## Deferred work
+
+- **Annotated document export** is an eventual requirement. Preserve the lecture order, inserted grids and editable stroke samples so a readable document can be produced later. Today's JSON backup is for restoration.
+- **Live polling** should use the existing `../schoen-poll` system. How to display its results in the lecture remains open.
+- **Lasso rotation and resizing** are low priority. Moving within one grid is the agreed scope.
+- **Broader course conversion** can wait until the writing experience is convincing. Address custom macros, TikZ figures and LaTeX layouts as real lessons require them.
+
+## iPad feedback and checks
+
+| Observation | Current response and next check |
+| --- | --- |
+| Handwriting initially looked jagged. The lecturer reported a marked improvement after smoothing. | Compare small loops, dots, corners and subscripts in Safari and Chrome. Check that the stroke looks the same during writing, after lift and after reload. |
+| A fast continuous stroke sometimes looked pinched at intervals, although the eraser treated it as one stroke. | Speed-dependent pressure smoothing and curve interpolation are in place. Confirm the result on the iPad with fast sweeps and slow pressure changes. |
+| Pinch gestures sometimes exit fullscreen in both Safari and Chrome on iPad. | The toolbar follows the visible viewport independently of fullscreen. Check whether ordinary browser mode suffices during a lecture. |
+| Lasso behavior has automated coverage. Physical Pencil feel is still unverified. | Try grazing a highlight, moving a formula near a grid edge, tapping for colors and scrolling with a finger while selected. Check palm rejection and latency while zoomed. |
+
+Before relying on a new build in class, test an offline reload and restore a recent backup in a separate browser. See the [teaching and recovery instructions](README.md#keep-the-handwriting).
+
+## Architecture at a glance
+
+- [Quarto configuration](_quarto.yml) renders [the lesson](index.qmd) to `_site/`. [Vendor setup](tools/vendor.mjs) supplies local dependencies. [Offline setup](tools/offline.mjs) generates a versioned cache manifest for the [service worker](tools/sw.js). The [Pages workflow](.github/workflows/pages.yml) publishes only the rendered site on pushes to `main`.
+- [Lecture controller](assets/lecture.js) manages authored and live spaces, rendering, undo/redo and saving. [Storage](assets/storage.js) validates format 1 snapshots and checks revisions so a stale tab cannot overwrite newer work. IndexedDB holds one current document per lecture ID, browser and origin. History, selections and visibility of notes are temporary.
+- [Ink](assets/ink.js) processes pointer samples. A stroke stores tool, color, width and `[x, y, pressure, elapsedMilliseconds]` samples in a grid 44 squares wide. Smoothing and perfect-freehand produce SVG outlines from those samples. [Lasso](assets/lasso.js) tests painted outlines, previews translations and commits a group edit on release.
+- [Toolbar](assets/toolbar.js) handles tool choice and viewport positioning. [Styles](assets/lecture.css) define the grid and layout. [Interactive figure](assets/figure.js) provides a working example of controls that coexist with Pencil input.
+- [Browser tests](tests/) cover Chrome and Playwright WebKit. See [test setup](README.md#browser-checks). Desktop automation cannot establish physical Pencil latency or palm rejection.
