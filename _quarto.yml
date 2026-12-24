@@ -10,6 +10,7 @@ project:
     - assets/storage.js
     - assets/figure.js
     - assets/ink.js
+    - assets/lasso.js
     - assets/vendor/freehand.js
     - assets/vendor/LICENSE.txt
     - assets/vendor/katex/**

@@ -1,4 +1,5 @@
 import {getStroke} from './vendor/freehand.js';
+import {lasso} from './lasso.js';
 import {columns} from './storage.js';
 
 const ns = 'http://www.w3.org/2000/svg';
@@ -26,6 +27,18 @@ function penSamples(points) {
       const weight=1/(1+(dx*dx+dy*dy)/(.04**2)+(span2/(.4**2))**2);
       return [p[0]+weight*dx,p[1]+weight*dy,(a[2]+2*p[2]+b[2])/4];
     });
+  }
+
+  // Fast sweeps spread brief pressure variations over long visible distances.
+  // Filter only the width, with no extra smoothing below 15 squares/second.
+  let pressure=clean[0][2];
+  for(let i=1;i<clean.length;i++) {
+    const [x,y,p]=clean[i], prev=clean[i-1];
+    const dt=Math.max(1,points[i][3]-points[i-1][3]);
+    const speed=1000*Math.hypot(x-prev[0],y-prev[1])/dt;
+    const smoothingMs=45*clamp((speed-15)/35,1);
+    pressure+=(p-pressure)*dt/(dt+smoothingMs);
+    clean[i]=[x,y,pressure];
   }
 
   // Interpolate fast movements before measuring the outline. Average adjacent
@@ -105,12 +118,13 @@ function touches(stroke,p) {
 
 const controls = 'button,input,label,select,a,textarea,summary,[contenteditable],[data-interactive],.bar,.menu';
 export function input(api) {
+  const selection=lasso(api,touches);
   const mouse = new URLSearchParams(location.search).get('mouse')==='1';
   const laser = svgNode('svg',{class:'laser','aria-hidden':'true'});
   document.body.append(laser);
   let live=null, frame=0, samples=0, maxPressure=0, lastType='';
   function intent(target) {
-    if (!(target instanceof Element) || target.closest('.bar,.menu,.space-controls,.slot,.notice')) return;
+    if (!(target instanceof Element) || target.closest('.bar,.menu,.space-controls,.slot,.notice,.selection-menu')) return;
     if (api.tool==='laser') return 'laser';
     if (target.closest(controls)) return;
     if (target.closest('.paper')) return api.tool;
@@ -135,7 +149,8 @@ export function input(api) {
       path.setAttribute('d','M'+stroke.points.map(p=>p[0]+','+p[1]).join(' '));
       const [x,y]=stroke.points.at(-1);
       tip.setAttribute('cx',x); tip.setAttribute('cy',y);
-    } else if(tool!=='eraser') path.setAttribute('d',outline(stroke));
+    } else if(tool==='lasso') selection.preview(stroke.points);
+    else if(tool!=='eraser') path.setAttribute('d',outline(stroke));
   }
 
   function sample(e) {
@@ -172,7 +187,8 @@ export function input(api) {
     if(tool==='laser') {
       group.classList.add('fading');
       setTimeout(()=>group.remove(),1050);
-    } else if(tool==='eraser') {
+    } else if(tool==='lasso') selection.finish(stroke.points,e);
+    else if(tool==='eraser') {
       if(removed.size) api.replace(space,space.strokes.filter((_,i)=>!removed.has(i)));
     } else {
       path.remove();
@@ -186,6 +202,7 @@ export function input(api) {
   document.addEventListener('pointerdown',e=>{
     if (e.pointerType!=='pen' && !(mouse && e.pointerType==='mouse')) return;
     const tool=intent(e.target);
+    if(!tool && !live && !e.target.closest('.selection-menu,.bar')) selection.clear();
     if(!tool || live || e.button!==0 || !api.ready) return;
     const paper=tool==='laser'?laser:e.target.closest('.paper');
     if (!paper) return;
@@ -199,12 +216,14 @@ export function input(api) {
       live.path=svgNode('path'); live.tip=svgNode('circle',{r:5});
       live.group.append(live.path,live.tip); laser.append(live.group);
     } else if(tool==='eraser') live.removed=new Set();
-    else {
+    else if(tool!=='lasso') {
       live.path=svgNode('path',{fill:stroke.color,class:tool});
       paper.append(live.path);
     }
     if (e.isTrusted) paper.setPointerCapture(e.pointerId);
-    sample(e); update();
+    sample(e);
+    if(tool==='lasso') selection.begin(live);
+    update();
   },true);
   document.addEventListener('pointermove',e=>{
     if(live?.id!==e.pointerId) return;
@@ -225,5 +244,11 @@ export function input(api) {
   window.addEventListener('scroll',reset,{passive:true});
   document.addEventListener('visibilitychange',reset);
   window.visualViewport?.addEventListener('resize',reset);
-  return {finish,active:()=>!!live};
+  function clearSelection() {
+    selection.clear();
+    if(live?.tool==='lasso') finish();
+  }
+  document.querySelector('.bar').addEventListener('toolchange',clearSelection);
+  document.addEventListener('keydown',e=>{if(e.key==='Escape') clearSelection();});
+  return {finish,active:()=>!!live,clearSelection};
 }

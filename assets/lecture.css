@@ -33,7 +33,7 @@ h1 { margin:.12em 0; font-size:clamp(36px,4.9vw,62px); font-weight:normal; lette
 .lecture .katex { font-size:1.04em }
 .lecture .katex-display { margin:0; padding:.35em 0; overflow-x:auto; overflow-y:hidden }
 .lecture .katex-display > .katex { min-width:max-content }
-.bar, .space-controls, .menu, .slot, .notice { font:15px var(--ui); user-select:none; -webkit-user-select:none; -webkit-touch-callout:none }
+.bar, .space-controls, .menu, .slot, .notice, .selection-menu { font:15px var(--ui); user-select:none; -webkit-user-select:none; -webkit-touch-callout:none }
 body:has(.screen-tools) { padding-top:calc(var(--bar-gap) + var(--bar-height,56px)) }
 .screen-tools {
   position:fixed; inset:0 auto auto 0; width:100%; height:100%; z-index:12;
@@ -45,7 +45,7 @@ body:has(.screen-tools) { padding-top:calc(var(--bar-gap) + var(--bar-height,56p
 .group { display:flex; align-items:center; position:relative }
 .group+.group { padding-left:5px; margin-left:5px }
 .group+.group::before { content:""; position:absolute; left:0; height:25px; width:1px; background:var(--rule) }
-.group button { display:grid; place-items:center; width:clamp(38px,5.2vw,47px); height:44px }
+.group button { display:grid; place-items:center; width:clamp(38px,5vw,47px); height:44px }
 .group svg { width:23px; height:23px; stroke:currentColor; stroke-width:1.8; stroke-linecap:round; stroke-linejoin:round; fill:none }
 #more svg { stroke-width:3.5 }
 #more.warning { background:#ffdfbe; color:#903100 }
@@ -67,7 +67,16 @@ body:has(.screen-tools) { padding-top:calc(var(--bar-gap) + var(--bar-height,56p
 .inserting .slot::before { content:""; width:100%; border-top:1px dashed #5685b8 }
 .writing-space { position:relative }
 .paper { display:block; width:100%; height:auto; overflow:hidden; background-image:linear-gradient(to right,#d4d4d4 1px,transparent 1px),linear-gradient(to bottom,#d4d4d4 1px,transparent 1px); box-shadow:inset -1px -1px #d4d4d4; color:var(--ink) }
-.paper path,.laser { pointer-events:none }
+.paper path,.lasso-loop,.laser { pointer-events:none }
+body[data-tool=lasso] .paper { cursor:crosshair }
+.lasso-loop { fill:#1684d512; stroke:#0869b8; stroke-width:1.75; stroke-dasharray:5 4; stroke-linejoin:round; vector-effect:non-scaling-stroke }
+.paper .selected { paint-order:stroke; stroke:#1793e666; stroke-width:5; stroke-linejoin:round; vector-effect:non-scaling-stroke }
+.selection-menu { position:absolute; width:min(308px,96vw); max-height:calc(100% - var(--bar-height) - var(--bar-gap) - 12px); overflow:auto; padding:4px 8px; border:1px solid var(--rule); border-radius:14px; background:white; box-shadow:0 6px 26px #162c4527 }
+.selection-menu div { display:flex; align-items:center; padding-left:5px; font-size:14px; color:#546379 }
+.selection-menu button { height:44px; width:41px; display:grid; place-items:center }
+.selection-menu div button:first-child { margin-left:auto }
+.selection-menu div button::before { content:""; width:25px; height:25px; border-radius:50%; background:var(--swatch); box-shadow:inset 0 0 0 1px #0001 }
+.selection-menu > button { width:100%; color:#b3203a; font-weight:550; border-top:1px solid var(--rule); border-radius:0 0 9px 9px }
 .marker { mix-blend-mode:multiply; opacity:.72 }
 .space-controls { display:flex; position:absolute; right:0; top:100%; background:white; z-index:3; color:#506785 }
 .space-controls button { font:22px var(--ui); width:42px; height:36px }
@@ -79,13 +88,13 @@ body:has(.screen-tools) { padding-top:calc(var(--bar-gap) + var(--bar-height,56p
 @media(hover:hover) { button:not(:disabled):hover { background:#edf2f7 } .slot button:hover:not(:disabled) { background:#1262ac } }
 @media(max-width:780px) {
   .group+.group { margin-left:2px; padding-left:2px }
-  .group button { width:5.25vw }
+  .group button { width:5.1vw }
   .lecture { width:93% }
   .example { gap:2% }
 }
 @media(max-width:680px) {
   .bar { width:96%; max-width:440px }
-  .bar .group button { width:min(43px,calc((96vw - 22px) / 9)) }
+  .bar .group button { width:min(41px,calc((96vw - 22px) / 10)) }
   .group:nth-child(5) { order:-1 }
   .group:first-child { order:-2 }
   .group:nth-child(3)::before { display:none }

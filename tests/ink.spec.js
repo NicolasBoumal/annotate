@@ -59,3 +59,26 @@ test('batched Pencil samples render identically live, after lift and on reload',
   await page.reload();
   await expect(paper.locator('path')).toHaveAttribute('d',live);
 });
+
+test('fast strokes resist pressure ripples while slow strokes retain them',async({page})=>{
+  await page.goto('/');
+  const paper=page.locator('#calcul-sommes .paper');
+  const result=await paper.evaluate(async el=>{
+    const {paint}=await import('/assets/ink.js');
+    function profile(dt) {
+      // Identical path and pressure samples. Only the time between them differs.
+      const points=Array.from({length:49},(_,i)=>[1+i*.4,2,.5+.48*Math.sin(i*Math.PI/4),i*dt]);
+      const path=paint({tool:'pen',color:'#03468F',width:.105,points});
+      el.append(path);
+      const covers=(x,offset)=>path.isPointInFill(new DOMPoint(x,2+offset));
+      const samples=Array.from({length:160},(_,i)=>2+i*.1);
+      return {
+        even:samples.every(x=>covers(x,.049) && !covers(x,.056)),
+        contrast:samples.some(x=>!covers(x,.049)) && samples.some(x=>covers(x,.056))
+      };
+    }
+    return {fast:profile(8),slow:profile(40)};
+  });
+  expect(result.fast.even).toBe(true);
+  expect(result.slow.contrast).toBe(true);
+});

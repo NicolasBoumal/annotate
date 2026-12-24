@@ -33,7 +33,9 @@ Open `http://192.168.1.23:8000/` on the iPad with the same substitution. This ex
 ## Teach
 
 - The toolbar stays at the top of the visible screen while you pinch and pan. The four corners next to ••• toggle **Plein écran** in browsers that support it. Use the same button to exit.
+  - **Revisit after iPad testing.** In both Safari and Chrome, pinching to zoom in or out can unexpectedly exit fullscreen. Keep the button for now and consider removing it to free up toolbar space if it goes unused during lectures.
 - Write on a grid with the pen or highlighter. Fingers should pan and pinch. The eraser removes whole strokes. The two arrows undo and redo changes across the chapter.
+- Choose **Lasso** between the eraser and laser. Trace a freehand loop with the Pencil. Any ink inside selects that entire stroke, including dots and highlights. Drag inside the loop or on any selected stroke to move the group within the grid. Tap the selection for **Supprimer** and color choices. Mixed selections have separate pen and highlighter palettes. Each move, color change or deletion takes one undo. Tap elsewhere with the Pencil or switch tools to deselect.
 - Outside the grid, the pen becomes a temporary laser. Controls such as the slider remain usable. Select the laser explicitly to point over the grid or figure controls. The toolbar remains interactive.
 - Tap the insertion tool (plus between two lines), then a plus at a block boundary. The insertion buttons disappear after one use. The small − and + below each grid change its height by four rows. Occupied rows are protected.
 - The ••• menu contains the annotation backup, instructor notes and Pencil diagnostics. **Notes are part of the HTML.** Everyone watching a mirrored screen sees them when you reveal them. Do not publish sensitive notes.

@@ -3,6 +3,7 @@ const icons={
   pen:'M4 20l5-1L21 7l-4-4L5 15z M5 15l4 4 M14 6l4 4',
   marker:'M3 19l4-4 3 3-2 2H3z M6 14l4 4 3-1 8-9-5-5-9 8z M9 10l5 5',
   eraser:'M12 20H7l-5-5L14 3a2 2 0 0 1 3 0l5 5-10 12z M7 10l8 7 M12 20h10',
+  lasso:'M8 16C4 15 2 12 3 9C4 4 11 2 17 4C23 6 23 13 17 16C14 17 11 17 9 16C5 14 4 18 7 19C10 20 12 17 10 16C8 15 6 20 13 22',
   laser:'M3 21l9-9 M16 8l1-1 M12 6l-2-2 M18 3V1 M20 11l2 1 M21 6l2-1 M15 13v3 M4 17l3 3',
   undo:'M9 5l-6 6 6 6 M3 11h11a6 6 0 0 1 6 6v2',
   redo:'M15 5l6 6-6 6 M21 11H10a6 6 0 0 0-6 6v2',
@@ -11,8 +12,9 @@ const icons={
   exitFullscreen:'M4 9h5V4 M15 4v5h5 M20 15h-5v5 M9 20v-5H4',
   more:'M5 12h.2 M12 12h.2 M19 12h.2'
 };
-const names={pen:'Stylo',marker:'Surligneur',eraser:'Gomme par trait',laser:'Laser',undo:'Annuler',redo:'Rétablir',insert:'Insérer un espace',fullscreen:'Plein écran',exitFullscreen:'Quitter le plein écran',more:'Options'};
-const labels={pen:['Bleu','Violet','Vert','Rose','Noir'],marker:['Bleu','Rose','Violet','Vert','Jaune']};
+const names={pen:'Stylo',marker:'Surligneur',eraser:'Gomme par trait',lasso:'Lasso',laser:'Laser',undo:'Annuler',redo:'Rétablir',insert:'Insérer un espace',fullscreen:'Plein écran',exitFullscreen:'Quitter le plein écran',more:'Options'};
+const tools=['pen','marker','eraser','lasso','laser'];
+export const labels={pen:['Bleu','Violet','Vert','Rose','Noir'],marker:['Bleu','Rose','Violet','Vert','Jaune']};
 
 function button(name) {
   const b=document.createElement('button');
@@ -95,7 +97,7 @@ export function toolbar() {
     return wrap;
   }
   group('undo','redo');
-  group('pen','marker','eraser','laser');
+  group(...tools);
   const palette=group(), nibs=group();
   group('insert','fullscreen','more');
   const menu=document.createElement('div');
@@ -116,10 +118,11 @@ export function toolbar() {
   let tool='pen', lastInk='pen';
   const choices={pen:{color:0,size:1},marker:{color:0,size:1}};
   function switchTool(type) {
+    if(tool!==type) bar.dispatchEvent(new Event('toolchange'));
     tool=type;
     if(type==='pen'||type==='marker') lastInk=type;
     document.body.dataset.tool=type;
-    for(const key of ['pen','marker','eraser','laser']) buttons[key].setAttribute('aria-pressed',String(tool===key));
+    for(const key of tools) buttons[key].setAttribute('aria-pressed',String(tool===key));
     const prefs=choices[lastInk];
     function options(container,values,kind,describe,style) {
       container.replaceChildren(...values.map((v,i)=>{
@@ -136,7 +139,7 @@ export function toolbar() {
     options(palette,colors[lastInk],'color',i=>labels[lastInk][i],(s,v)=>s.style.backgroundColor=v);
     options(nibs,widths[lastInk],'size',i=>['Fin','Moyen','Épais'][i],(s,v,i)=>s.style.width=(4+i*3)+'px');
   }
-  for(const key of ['pen','marker','eraser','laser']) buttons[key].onclick=()=>switchTool(key);
+  for(const key of tools) buttons[key].onclick=()=>switchTool(key);
   switchTool(tool);
   const notice=document.createElement('div');
   notice.className='notice'; notice.setAttribute('role','status'); notice.hidden=true;

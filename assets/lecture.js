@@ -44,6 +44,7 @@ function historyButtons() {
   ui.buttons.redo.disabled=!future.length;
 }
 function apply(next, record=true) {
+  ink.clearSelection();
   if(record) {
     past.push(data);
     if(past.length>120) past.shift();
@@ -103,6 +104,11 @@ function render(s,prev) {
   if(prev?.strokes===s.strokes) return;
   if(prev && s.strokes.length===prev.strokes.length+1 && s.strokes.slice(0,-1).every((v,i)=>v===prev.strokes[i])) {
     paper.append(paint(s.strokes.at(-1)));
+  } else if(prev && s.strokes.length===prev.strokes.length) {
+    // Moving or recoloring a selection leaves the other paths untouched.
+    s.strokes.forEach((stroke,i)=>{
+      if(stroke!==prev.strokes[i]) paper.children[i].replaceWith(paint(stroke));
+    });
   } else paper.replaceChildren(...s.strokes.map(paint));
 }
 
