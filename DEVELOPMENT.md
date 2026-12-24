@@ -33,6 +33,7 @@ The benchmark is the feel of writing in Goodnotes with an Apple Pencil. Test sma
 3. **Synchronization.** Is manual off-device backup sufficient over a semester? Firestore was one possibility. No provider has been chosen. Any future sync should preserve offline editing and a way to recover independently.
 4. **Privacy during projection.** Is a separate synchronized audience view worth the complexity? Ordinary screen mirroring shows students anything the lecturer reveals on the iPad, even with separate public and staff builds.
 5. **Reference previews.** Investigate `crossrefs-hover: true` with Quarto's minimal HTML. Test mouse hover, finger taps and Apple Pencil interaction in Safari and Chrome on iPad. Check that math renders, hidden notes stay hidden, links still open collapsed material and popup dependencies are available offline.
+6. **Publishing handwriting.** Could the lecturer commit a selected JSON export per chapter and have Quarto publish it for students, including grids added in class? One proposal is to open the published snapshot read-only by default on the public site and keep editable work separate. Decide how returning students switch views and handle updates without overwriting local work. The staff site would still open the local working copy.
 
 ## Deferred work
 
