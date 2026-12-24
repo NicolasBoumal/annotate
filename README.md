@@ -2,6 +2,14 @@
 
 A scrolling, pencil-first Quarto lecture. The demo in [index.qmd](index.qmd) explores Darboux sums in French. It has two prepared writing spaces, an interactive figure and room to insert more spaces during class.
 
+## Publish with GitHub Pages
+
+In [Settings → Pages](https://github.com/NicolasBoumal/annotate/settings/pages), set **Build and deployment → Source** to **GitHub Actions** once. The [workflow](.github/workflows/pages.yml) runs on pushes to `main`. It installs dependencies from the lockfile, runs Quarto and publishes only `_site/`. Keep the generated files out of Git.
+
+Check the [deployment run](https://github.com/NicolasBoumal/annotate/actions/workflows/pages.yml) for the published URL. To rebuild without another commit, select **Run workflow** on `main`. The expected address is [nicolasboumal.github.io/annotate/](https://nicolasboumal.github.io/annotate/).
+
+**Anyone who can open the site can read the instructor notes.** Handwriting stays in each browser. To move annotations from a local preview to the published site, export a backup locally and import it on the new site.
+
 ## Run locally
 
 Use Quarto, Node.js 22 or newer and Python 3. From this directory, run the following in PowerShell.
