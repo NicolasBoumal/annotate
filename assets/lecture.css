@@ -1,0 +1,92 @@
+* { box-sizing:border-box }
+:root { color-scheme:light; --ink:#192b42; --blue:#03468f; --purple:#82218b; --rule:#d8e0e9; --ui:system-ui,sans-serif; overflow-anchor:none }
+body { margin:0; color:var(--ink); background:white; font:clamp(19px,2.18vw,26px)/1.44 Georgia,"Times New Roman",serif }
+button, input { font:inherit; accent-color:var(--blue) }
+button { cursor:pointer; padding:0; color:inherit; background:none; border:0; touch-action:manipulation; border-radius:9px }
+button:focus-visible { outline:3px solid #6cace3; outline-offset:1px }
+button:disabled { opacity:.28; cursor:default }
+button[aria-pressed=true] { color:var(--blue); background:#e5ecf4 }
+[hidden],.instructor { display:none !important }
+.lecture.show-notes .instructor { display:block !important; color:#692872; font:17px/1.5 var(--ui); padding:15px 20px; margin:24px 0; background:#faf3fc; border-left:3px solid #82218b }
+.lecture { width:min(91%,1060px); margin:0 auto; padding:30px 0 42vh; user-select:none; -webkit-user-select:none; -webkit-touch-callout:none }
+p { margin:0 0 .58em }
+p:last-child { margin-bottom:0 }
+.block { display:flow-root }
+h1 { margin:.12em 0; font-size:clamp(36px,4.9vw,62px); font-weight:normal; letter-spacing:-.036em; line-height:1.13 }
+#introduction p:first-child, .eyebrow { font:700 13px/1.4 var(--ui); text-transform:uppercase; letter-spacing:.115em; color:var(--blue) }
+.chapter { color:#5f7086; font-weight:550; border-left:1px solid #c0cbd8; padding-left:14px; margin-left:9px }
+#introduction p:last-child { color:#465a71 }
+.example { border-block:1px solid var(--rule); display:grid; grid-template-columns:1.03fr 1fr; gap:4%; align-items:center; padding:18px 0 }
+.statement { font-size:.94em }
+.statement p:first-child, .theorem p:first-child { font-size:0; margin-bottom:12px }
+.statement label,.statement output { font:600 15px var(--ui); color:#40526a }
+.statement p:last-of-type { margin-bottom:0; line-height:1 }
+.statement output { display:inline-block; min-width:2ch; text-align:center; font-size:18px; color:var(--blue) }
+#n { vertical-align:middle; width:calc(100% - 3em); margin:0 12px 0 0; height:40px }
+.figure { margin:0; font:18px Georgia,serif; text-align:center; color:var(--ink) }
+#plot { display:block; width:100%; max-height:245px; fill:currentColor }
+#bounds { font-size:23px; margin:4px 0; font-variant-numeric:tabular-nums }
+.lower,.upper { padding:0 .09em; background:linear-gradient(transparent 50%,#91cdff99 50% 91%,transparent 91%); white-space:nowrap }
+.upper { background:linear-gradient(transparent 50%,#ffc3ea 50% 91%,transparent 91%) }
+.prompt strong { font:650 .83em var(--ui); color:var(--purple); white-space:nowrap }
+.theorem { border-left:4px solid var(--blue); background:#f0f5fb; padding:22px 26px; border-radius:3px }
+math[display=block] { padding:.35em 0; overflow-x:auto; overflow-y:hidden }
+.bar, .space-controls, .menu, .slot, .notice { font:15px var(--ui); user-select:none; -webkit-user-select:none; -webkit-touch-callout:none }
+.bar { position:sticky; top:max(6px,env(safe-area-inset-top)); margin:10px auto 0; display:flex; flex-wrap:wrap; justify-content:center; width:fit-content; max-width:98%; z-index:12; padding:5px; background:#fff; border:1px solid var(--rule); border-radius:15px; box-shadow:0 3px 15px #21375015,0 1px 3px #162c4509 }
+.group { display:flex; align-items:center; position:relative }
+.group+.group { padding-left:5px; margin-left:5px }
+.group+.group::before { content:""; position:absolute; left:0; height:25px; width:1px; background:var(--rule) }
+.group button { display:grid; place-items:center; width:clamp(38px,5.2vw,47px); height:44px }
+.group svg { width:23px; height:23px; stroke:currentColor; stroke-width:1.8; stroke-linecap:round; stroke-linejoin:round; fill:none }
+#more svg { stroke-width:3.5 }
+#more.warning { background:#ffdfbe; color:#903100 }
+#laser[aria-pressed=true] { color:#bc1938; background:#fee9ed }
+.group .color,.group .size { background:none }
+.group .color span { width:23px; height:23px; border-radius:50%; box-shadow:inset 0 0 0 1px #0001 }
+.group .color[aria-pressed=true] span { outline:2px solid #617088; outline-offset:3px }
+.group .size span { aspect-ratio:1; border-radius:50%; background:currentColor }
+.group .size[aria-pressed=true] { background:#edf2f7 }
+.menu { position:absolute; top:calc(100% + 6px); right:0; width:min(315px,95vw); max-height:70vh; overflow:auto; background:#fff; border-radius:14px; box-shadow:0 6px 26px #162c4527; padding:10px; border:1px solid var(--rule) }
+.menu button { text-align:left; width:100%; padding:12px; font-weight:550 }
+.menu small, .menu details { color:#546379; display:block; padding:5px 12px; font-size:14px }
+.menu summary { cursor:pointer }
+.menu hr { border:0; border-top:1px solid var(--rule) }
+.notice { position:fixed; bottom:25px; left:50%; transform:translateX(-50%); background:var(--ink); color:#fff; padding:14px 18px; border-radius:12px; z-index:20; width:max-content; max-width:92% }
+.slot { position:relative; height:36px; display:grid; place-items:center }
+.slot button { display:none; position:absolute; z-index:2; width:38px; height:38px; font-size:25px; color:white; background:var(--blue); border:2px solid white; border-radius:50% }
+.inserting .slot button { display:block }
+.inserting .slot::before { content:""; width:100%; border-top:1px dashed #5685b8 }
+.writing-space { position:relative }
+.paper { display:block; width:100%; height:auto; overflow:hidden; background-image:linear-gradient(to right,#d4d4d4 1px,transparent 1px),linear-gradient(to bottom,#d4d4d4 1px,transparent 1px); box-shadow:inset -1px -1px #d4d4d4; color:var(--ink) }
+.paper path,.laser { pointer-events:none }
+.marker { mix-blend-mode:multiply; opacity:.72 }
+.space-controls { display:flex; position:absolute; right:0; top:100%; background:white; z-index:3; color:#506785 }
+.space-controls button { font:22px var(--ui); width:42px; height:36px }
+.laser { position:fixed; inset:0; width:100%; height:100%; z-index:10; overflow:visible; filter:drop-shadow(0 0 3px #ff002d77) }
+.laser path { stroke:#fa2446; stroke-width:3.6; stroke-linecap:round; stroke-linejoin:round; fill:none }
+.laser circle { fill:#ff1843; stroke:white; stroke-width:1.4 }
+.fading { animation:fade 1s forwards }
+@keyframes fade { 0%,32% {opacity:1} 100% {opacity:0} }
+@media(hover:hover) { button:not(:disabled):hover { background:#edf2f7 } .slot button:hover:not(:disabled) { background:#1262ac } }
+@media(max-width:780px) {
+  .group+.group { margin-left:2px; padding-left:2px }
+  .group button { width:5.25vw }
+  .lecture { width:93% }
+  .example { gap:2% }
+}
+@media(max-width:680px) {
+  .bar { width:96%; max-width:440px }
+  .bar .group button { width:clamp(34px,10vw,43px) }
+  .group:nth-child(5) { order:-1 }
+  .group:first-child { order:-2 }
+  .group:nth-child(3)::before { display:none }
+  .example { display:block }
+  .figure { max-width:390px; margin:0 auto }
+  .theorem { padding:16px }
+  #introduction p:first-child { font-size:11px }
+  math[display=block] { font-size:.84em }
+  .slot { height:32px }
+}
+@media(min-resolution:2dppx) {
+  .paper { background-image:linear-gradient(to right,#d4d4d4 .5px,transparent .5px),linear-gradient(to bottom,#d4d4d4 .5px,transparent .5px) }
+}

@@ -1,0 +1,13 @@
+{
+  "name": "annotate",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "quarto render",
+    "test": "quarto render && playwright test"
+  },
+  "devDependencies": {
+    "@playwright/test": "1.66.1",
+    "perfect-freehand": "1.2.3"
+  }
+}

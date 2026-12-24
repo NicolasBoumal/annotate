@@ -1,0 +1,26 @@
+project:
+  type: default
+  output-dir: _site
+  render: [index.qmd]
+  pre-render: node tools/vendor.mjs
+  post-render: node tools/offline.mjs
+  resources:
+    - assets/lecture.js
+    - assets/toolbar.js
+    - assets/storage.js
+    - assets/figure.js
+    - assets/ink.js
+    - assets/vendor/freehand.js
+    - assets/vendor/LICENSE.txt
+lang: fr
+format:
+  html:
+    minimal: true
+    theme: none
+    html-math-method: mathml
+    section-divs: false
+    anchor-sections: false
+    css: assets/lecture.css
+    include-after-body:
+      text: |
+        <script type="module" src="assets/lecture.js"></script>
