@@ -35,3 +35,58 @@ test('browser pen capture, automatic laser, control interaction and touch scroll
   await expect.poll(()=>page.evaluate(()=>scrollY)).toBeGreaterThan(top+50);
   await expect(paper.locator('path')).toHaveCount(1);
 });
+
+test('pinch zoom and two-axis touch panning keep the toolbar in screen coordinates',async({page,context})=>{
+  const session=await context.newCDPSession(page);
+  await session.send('Emulation.setDeviceMetricsOverride',{width:1024,height:820,mobile:true,deviceScaleFactor:1});
+  await page.goto('/');
+  const paper=page.locator('#calcul-sommes .paper');
+  await paper.evaluate(el=>el.scrollIntoView({block:'center'}));
+  const metrics=()=>page.evaluate(()=>{
+    const v=window.visualViewport;
+    const r=document.querySelector('.bar').getBoundingClientRect();
+    const button=document.querySelector('#pen').getBoundingClientRect();
+    return {
+      center:Math.round(Math.abs(r.left+r.width/2-v.offsetLeft-v.width/2)*v.scale),
+      top:Math.round((r.top-v.offsetTop)*v.scale),
+      width:Math.round(r.width*v.scale),
+      target:Math.round(button.height*v.scale)
+    };
+  });
+  const normal=await metrics();
+  expect(normal.center).toBe(0);
+  expect(normal.target).toBe(44);
+  await session.send('Emulation.setPageScaleFactor',{pageScaleFactor:2.5});
+  await expect.poll(()=>page.evaluate(()=>visualViewport.scale)).toBeCloseTo(2.5);
+  await expect.poll(metrics).toEqual(normal);
+  for(let i=0;i<10;i++) {
+    await session.send('Input.dispatchTouchEvent',{type:i?'touchMove':'touchStart',
+      touchPoints:[{x:310-i*16,y:260-i*15}]});
+  }
+  await session.send('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]});
+  await expect.poll(()=>page.evaluate(()=>visualViewport.offsetLeft)).toBeGreaterThan(50);
+  await expect.poll(()=>page.evaluate(()=>visualViewport.offsetTop)).toBeGreaterThan(50);
+  await expect.poll(metrics).toEqual(normal);
+  await expect(paper.locator('path')).toHaveCount(0);
+  // Wait for touch inertia to end before tapping the visible marker button.
+  await page.evaluate(()=>new Promise(resolve=>{
+    let last, stable=0;
+    function frame() {
+      const current=visualViewport.pageLeft+','+visualViewport.pageTop;
+      stable=current===last ? stable+1 : 0;
+      last=current;
+      if(stable>=5) resolve(); else requestAnimationFrame(frame);
+    }
+    frame();
+  }));
+  await expect.poll(metrics).toEqual(normal);
+  const target=await page.locator('#marker').evaluate(el=>{
+    const r=el.getBoundingClientRect();
+    return {x:r.left+r.width/2-visualViewport.offsetLeft, y:r.top+r.height/2-visualViewport.offsetTop};
+  });
+  await session.send('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:[target]});
+  await session.send('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]});
+  await expect(page.locator('#marker')).toHaveAttribute('aria-pressed','true');
+  await session.send('Emulation.setPageScaleFactor',{pageScaleFactor:1});
+  await expect.poll(metrics).toEqual(normal);
+});

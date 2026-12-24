@@ -1,6 +1,6 @@
 * { box-sizing:border-box }
 :root { color-scheme:light; --ink:#192b42; --blue:#03468f; --purple:#82218b; --rule:#d8e0e9; --ui:system-ui,sans-serif; overflow-anchor:none }
-body { margin:0; color:var(--ink); background:white; font:clamp(19px,2.18vw,26px)/1.44 Georgia,"Times New Roman",serif }
+body { --bar-gap:max(10px,env(safe-area-inset-top)); margin:0; color:var(--ink); background:white; font:clamp(19px,2.18vw,26px)/1.44 Georgia,"Times New Roman",serif }
 button, input { font:inherit; accent-color:var(--blue) }
 button { cursor:pointer; padding:0; color:inherit; background:none; border:0; touch-action:manipulation; border-radius:9px }
 button:focus-visible { outline:3px solid #6cace3; outline-offset:1px }
@@ -30,9 +30,18 @@ h1 { margin:.12em 0; font-size:clamp(36px,4.9vw,62px); font-weight:normal; lette
 .upper { background:linear-gradient(transparent 50%,#ffc3ea 50% 91%,transparent 91%) }
 .prompt strong { font:650 .83em var(--ui); color:var(--purple); white-space:nowrap }
 .theorem { border-left:4px solid var(--blue); background:#f0f5fb; padding:22px 26px; border-radius:3px }
-math[display=block] { padding:.35em 0; overflow-x:auto; overflow-y:hidden }
+.lecture .katex { font-size:1.04em }
+.lecture .katex-display { margin:0; padding:.35em 0; overflow-x:auto; overflow-y:hidden }
+.lecture .katex-display > .katex { min-width:max-content }
 .bar, .space-controls, .menu, .slot, .notice { font:15px var(--ui); user-select:none; -webkit-user-select:none; -webkit-touch-callout:none }
-.bar { position:sticky; top:max(6px,env(safe-area-inset-top)); margin:10px auto 0; display:flex; flex-wrap:wrap; justify-content:center; width:fit-content; max-width:98%; z-index:12; padding:5px; background:#fff; border:1px solid var(--rule); border-radius:15px; box-shadow:0 3px 15px #21375015,0 1px 3px #162c4509 }
+body:has(.screen-tools) { padding-top:calc(var(--bar-gap) + var(--bar-height,56px)) }
+.screen-tools {
+  position:fixed; inset:0 auto auto 0; width:100%; height:100%; z-index:12;
+  pointer-events:none; transform-origin:top left;
+  padding:var(--bar-gap) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);
+}
+.screen-tools > * { pointer-events:auto }
+.bar { position:relative; margin:0 auto; display:flex; flex-wrap:wrap; justify-content:center; width:fit-content; max-width:98%; padding:5px; background:#fff; border:1px solid var(--rule); border-radius:15px; box-shadow:0 3px 15px #21375015,0 1px 3px #162c4509 }
 .group { display:flex; align-items:center; position:relative }
 .group+.group { padding-left:5px; margin-left:5px }
 .group+.group::before { content:""; position:absolute; left:0; height:25px; width:1px; background:var(--rule) }
@@ -46,12 +55,12 @@ math[display=block] { padding:.35em 0; overflow-x:auto; overflow-y:hidden }
 .group .color[aria-pressed=true] span { outline:2px solid #617088; outline-offset:3px }
 .group .size span { aspect-ratio:1; border-radius:50%; background:currentColor }
 .group .size[aria-pressed=true] { background:#edf2f7 }
-.menu { position:absolute; top:calc(100% + 6px); right:0; width:min(315px,95vw); max-height:70vh; overflow:auto; background:#fff; border-radius:14px; box-shadow:0 6px 26px #162c4527; padding:10px; border:1px solid var(--rule) }
+.menu { position:absolute; top:calc(100% + 6px); right:0; width:min(315px,95vw); max-height:min(70vh,calc(100dvh - var(--bar-height,56px) - var(--bar-gap) - 20px)); overflow:auto; overscroll-behavior:contain; background:#fff; border-radius:14px; box-shadow:0 6px 26px #162c4527; padding:10px; border:1px solid var(--rule) }
 .menu button { text-align:left; width:100%; padding:12px; font-weight:550 }
 .menu small, .menu details { color:#546379; display:block; padding:5px 12px; font-size:14px }
 .menu summary { cursor:pointer }
 .menu hr { border:0; border-top:1px solid var(--rule) }
-.notice { position:fixed; bottom:25px; left:50%; transform:translateX(-50%); background:var(--ink); color:#fff; padding:14px 18px; border-radius:12px; z-index:20; width:max-content; max-width:92% }
+.notice { position:absolute; bottom:max(25px,env(safe-area-inset-bottom)); left:50%; transform:translateX(-50%); background:var(--ink); color:#fff; padding:14px 18px; border-radius:12px; z-index:20; width:max-content; max-width:92% }
 .slot { position:relative; height:36px; display:grid; place-items:center }
 .slot button { display:none; position:absolute; z-index:2; width:38px; height:38px; font-size:25px; color:white; background:var(--blue); border:2px solid white; border-radius:50% }
 .inserting .slot button { display:block }
@@ -76,7 +85,7 @@ math[display=block] { padding:.35em 0; overflow-x:auto; overflow-y:hidden }
 }
 @media(max-width:680px) {
   .bar { width:96%; max-width:440px }
-  .bar .group button { width:clamp(34px,10vw,43px) }
+  .bar .group button { width:min(43px,calc((96vw - 22px) / 9)) }
   .group:nth-child(5) { order:-1 }
   .group:first-child { order:-2 }
   .group:nth-child(3)::before { display:none }
@@ -84,7 +93,7 @@ math[display=block] { padding:.35em 0; overflow-x:auto; overflow-y:hidden }
   .figure { max-width:390px; margin:0 auto }
   .theorem { padding:16px }
   #introduction p:first-child { font-size:11px }
-  math[display=block] { font-size:.84em }
+  .lecture .katex-display { font-size:.84em }
   .slot { height:32px }
 }
 @media(min-resolution:2dppx) {

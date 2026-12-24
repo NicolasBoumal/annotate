@@ -3,7 +3,7 @@ import {createHash} from 'node:crypto';
 const dir = '_site/';
 const files = readdirSync(dir, {recursive:true})
   .map(path => path.replaceAll('\\','/'))
-  .filter(path => path === 'index.html' || /^assets\/.+\.(css|js|txt)$/.test(path)).sort();
+  .filter(path => path === 'index.html' || /^assets\/.+\.(css|js|txt|woff2?|ttf)$/.test(path)).sort();
 if (!files.includes('index.html')) throw Error('Missing index.html');
 const worker = readFileSync('tools/sw.js','utf8');
 const revision = createHash('sha256').update(worker);

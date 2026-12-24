@@ -32,6 +32,7 @@ Open `http://192.168.1.23:8000/` on the iPad with the same substitution. This ex
 
 ## Teach
 
+- The toolbar stays at the top of the visible screen while you pinch and pan. The four corners next to ••• toggle **Plein écran** in browsers that support it. Use the same button to exit.
 - Write on a grid with the pen or highlighter. Fingers should pan and pinch. The eraser removes whole strokes. The two arrows undo and redo changes across the chapter.
 - Outside the grid, the pen becomes a temporary laser. Controls such as the slider remain usable. Select the laser explicitly to point over the grid or figure controls. The toolbar remains interactive.
 - Tap the insertion tool (plus between two lines), then a plus at a block boundary. The insertion buttons disappear after one use. The small − and + below each grid change its height by four rows. Occupied rows are protected.
@@ -67,11 +68,13 @@ Commencer par un dessin.
 ::::
 ```
 
+**For the next design discussion**, revisit how to identify prepared and live spaces when a lesson changes between lectures.
+
 Keep these IDs when editing or reordering. New live spaces receive a random ID and store the ID of the preceding authored block or space, plus their order in that gap. Adding a prepared space later leaves existing IDs intact. A missing anchor triggers a warning instead of attaching handwriting elsewhere. A timestamp belongs to the exported backup.
 
 Grid squares are the coordinate system. Each space is 44 squares wide, based on a 256 mm writing area and a 5.77 mm grid. CSS draws the grid independently. Each stroke stores its tool, color, width and a sequence of `[x, y, pressure, elapsedMilliseconds]` samples. [perfect-freehand](https://github.com/steveruizok/perfect-freehand) converts those samples into SVG outlines. This leaves the source strokes available for a future annotated document export.
 
-The source uses Quarto's standard HTML output and native MathML. The build copies the drawing library and its MIT license locally, then generates a versioned offline cache. The lecture has no runtime CDN or server API dependency. Future polling can use Schoen Poll's results view. A private projector view would need a separate synchronized window and a presentation build that omits notes.
+Quarto renders formulas with KaTeX. The build bundles the drawing library, KaTeX, its fonts and both licenses locally, then generates a versioned offline cache. The lecture has no runtime CDN or server API dependency. Future polling can use Schoen Poll's results view. A private projector view would need a separate synchronized window and a presentation build that omits notes.
 
 ## Browser checks
 

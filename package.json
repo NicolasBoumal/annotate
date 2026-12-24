@@ -8,6 +8,7 @@
   },
   "devDependencies": {
     "@playwright/test": "1.66.1",
+    "katex": "0.19.1",
     "perfect-freehand": "1.2.3"
   }
 }

@@ -112,6 +112,13 @@ test('offline reload',async({page,context})=>{
   await context.setOffline(true);
   await page.reload();
   await expect(page.locator('.lecture')).toHaveAttribute('data-ready','true');
+  await expect(page.locator('.math.inline .katex').first()).toBeVisible();
+  await expect(page.locator('.math.display .katex-display')).toBeVisible();
+  await expect(page.locator('.katex-error')).toHaveCount(0);
+  expect(await page.evaluate(async () => {
+    const faces=await document.fonts.load('20px KaTeX_Main');
+    return faces.some(face=>face.status==='loaded');
+  })).toBe(true);
   await stroke(page);
   await expect(page.locator(paper+' path')).toHaveCount(1);
 });

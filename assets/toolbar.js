@@ -7,9 +7,11 @@ const icons={
   undo:'M9 5l-6 6 6 6 M3 11h11a6 6 0 0 1 6 6v2',
   redo:'M15 5l6 6-6 6 M21 11H10a6 6 0 0 0-6 6v2',
   insert:'M3 4h18 M3 20h18 M7 12h10 M12 7v10',
+  fullscreen:'M9 4H4v5 M15 4h5v5 M20 15v5h-5 M9 20H4v-5',
+  exitFullscreen:'M4 9h5V4 M15 4v5h5 M20 15h-5v5 M9 20v-5H4',
   more:'M5 12h.2 M12 12h.2 M19 12h.2'
 };
-const names={pen:'Stylo',marker:'Surligneur',eraser:'Gomme par trait',laser:'Laser',undo:'Annuler',redo:'Rétablir',insert:'Insérer un espace',more:'Options'};
+const names={pen:'Stylo',marker:'Surligneur',eraser:'Gomme par trait',laser:'Laser',undo:'Annuler',redo:'Rétablir',insert:'Insérer un espace',fullscreen:'Plein écran',exitFullscreen:'Quitter le plein écran',more:'Options'};
 const labels={pen:['Bleu','Violet','Vert','Rose','Noir'],marker:['Bleu','Rose','Violet','Vert','Jaune']};
 
 function button(name) {
@@ -18,6 +20,65 @@ function button(name) {
   b.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="'+icons[name]+'"/></svg>';
   return b;
 }
+function fullscreenControl(button, message) {
+  const root=document.documentElement;
+  const enter=root.requestFullscreen ?? root.webkitRequestFullscreen;
+  const exit=document.exitFullscreen ?? document.webkitExitFullscreen;
+  const enabled=document.fullscreenEnabled ?? document.webkitFullscreenEnabled;
+  if (!enter || !exit || enabled===false) {
+    button.hidden=true;
+    return;
+  }
+  const active=()=>Boolean(document.fullscreenElement || document.webkitFullscreenElement);
+  function sync() {
+    const key=active()?'exitFullscreen':'fullscreen';
+    button.title=names[key];
+    button.setAttribute('aria-label',names[key]);
+    button.querySelector('path').setAttribute('d',icons[key]);
+  }
+  // Also reflect exits via the browser, keyboard or an iPad gesture.
+  document.addEventListener('fullscreenchange',sync);
+  document.addEventListener('webkitfullscreenchange',sync);
+  button.onclick=async ()=>{
+    try {
+      if(active()) await exit.call(document);
+      else await enter.call(root);
+    } catch {
+      message('Le navigateur a refusé le changement de mode plein écran.');
+    }
+    sync();
+  };
+  sync();
+}
+
+function pinTools(bar,notice) {
+  const layer=document.createElement('div');
+  layer.className='screen-tools';
+  layer.append(bar,notice);
+  document.body.prepend(layer);
+
+  // Reserve the toolbar's unscaled height only at the start of the lesson.
+  new ResizeObserver(()=>{
+    document.body.style.setProperty('--bar-height',bar.offsetHeight+'px');
+  }).observe(bar);
+
+  // Fixed positioning follows the layout viewport. During pinch zoom, the
+  // visible viewport can move inside it even when the document doesn't scroll.
+  const view=window.visualViewport;
+  if (!view) return;
+  function place() {
+    const {offsetLeft:x,offsetTop:y,width,height,scale}=view;
+    if (!scale || !width || !height) return;
+    layer.style.width=width*scale+'px';
+    layer.style.height=height*scale+'px';
+    layer.style.transform='translate3d('+x+'px,'+y+'px,0) scale('+(1/scale)+')';
+  }
+  view.addEventListener('scroll',place);
+  view.addEventListener('resize',place);
+  window.addEventListener('pageshow',place);
+  place();
+}
+
 export function toolbar() {
   const bar=document.createElement('nav');
   bar.className='bar';
@@ -36,8 +97,7 @@ export function toolbar() {
   group('undo','redo');
   group('pen','marker','eraser','laser');
   const palette=group(), nibs=group();
-  group('insert','more');
-  document.body.prepend(bar);
+  group('insert','fullscreen','more');
   const menu=document.createElement('div');
   menu.className='menu'; menu.hidden=true;
   menu.innerHTML='<button id="backup">Exporter une sauvegarde</button>'+
@@ -80,7 +140,8 @@ export function toolbar() {
   switchTool(tool);
   const notice=document.createElement('div');
   notice.className='notice'; notice.setAttribute('role','status'); notice.hidden=true;
-  document.body.append(notice);
+  fullscreenControl(buttons.fullscreen,message);
+  pinTools(bar,notice);
   let timer;
   function message(text,sticky=false) {
     clearTimeout(timer);

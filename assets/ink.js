@@ -11,15 +11,81 @@ export function svgNode(name, attrs={}) {
   return node;
 }
 
-// Keep the original samples in grid units. Freehand's distance thresholds are in pixels.
+// Smooth a copy only. A light, symmetric filter reduces sample jitter without
+// delaying the tip. Leave endpoints and the larger turns in symbols intact.
+function penSamples(points) {
+  let clean=points;
+  for(let pass=0;pass<3;pass++) {
+    clean=clean.map((p,i)=>{
+      if(!i || i===clean.length-1) return p;
+      const a=clean[i-1], b=clean[i+1];
+      const dx=(a[0]+b[0]-2*p[0])/4, dy=(a[1]+b[1]-2*p[1])/4;
+      // Reduce corrections above .04 squares and when samples are far
+      // apart. Otherwise a sparsely sampled loop shrinks on each pass.
+      const span2=(b[0]-a[0])**2+(b[1]-a[1])**2;
+      const weight=1/(1+(dx*dx+dy*dy)/(.04**2)+(span2/(.4**2))**2);
+      return [p[0]+weight*dx,p[1]+weight*dy,(a[2]+2*p[2]+b[2])/4];
+    });
+  }
+
+  // Interpolate fast movements before measuring the outline. Average adjacent
+  // directions on curves, but let each side of a sharp corner keep its tangent.
+  const dense=[clean[0]];
+  const edges=clean.slice(1).map(([x,y],i)=>{
+    const dx=x-clean[i][0], dy=y-clean[i][1], length=Math.hypot(dx,dy);
+    return [dx/(length||1),dy/(length||1),length];
+  });
+  function tangent(edge,adjacent,endpoint) {
+    // For turns over 60 degrees, retain the corner. Limit the influence
+    // of a short sample on a much longer neighbouring segment.
+    if(!adjacent || edge[0]*adjacent[0]+edge[1]*adjacent[1]<.5) return edge;
+    const w=(endpoint ? -.5 : .5)*Math.min(1,adjacent[2]/edge[2],1/edge[2]);
+    return [edge[0]+w*(adjacent[0]-edge[0]),edge[1]+w*(adjacent[1]-edge[1])];
+  }
+  for(let i=0;i<edges.length;i++) {
+    const edge=edges[i], length=edge[2], a=clean[i], b=clean[i+1];
+    // Sample a cubic Hermite segment, bounding work for unusually large gaps.
+    const count=Math.min(64,Math.ceil(length/.08));
+    if(count>1) {
+      const prev=edges[i-1], next=edges[i+1];
+      const start=tangent(edge,prev??next,!prev), end=tangent(edge,next??prev,!next);
+      for(let j=1;j<count;j++) {
+        const t=j/count, u=1-t, mix=t*t*(3-2*t);
+        const coord=k=>a[k]+mix*(b[k]-a[k])+length*u*t*(u*start[k]-t*end[k]);
+        dense.push([coord(0),coord(1),u*a[2]+t*b[2]]);
+      }
+    }
+    dense.push(b);
+  }
+  return dense;
+}
+
+// One closed quadratic spline through the midpoints of the outline edges.
+function smoothRing(ring) {
+  // Round the controls before computing midpoints. With SVG's reflected T
+  // controls, rounding each midpoint independently accumulates a visible ripple.
+  const grid=ring.map(([x,y])=>[Math.round(x*1000/32),Math.round(y*1000/32)]);
+  const mids=grid.map(([x,y],i)=>{
+    const next=grid[(i+1)%grid.length];
+    return (x+next[0])/2000+','+(y+next[1])/2000;
+  });
+  return 'M'+mids.at(-1)+' Q'+grid[0][0]/1000+','+grid[0][1]/1000+' '+mids[0]+' T'+mids.slice(1).join(' ')+'Z';
+}
+
 function outline(stroke) {
   const pen=stroke.tool==='pen';
-  const points=stroke.points.map(([x,y,p])=>[x*32,y*32,p]);
-  const ring=getStroke(points,{
+  if(stroke.points.length===1) {
+    const [[x,y,p]]=stroke.points;
+    const r=round(stroke.width*(pen ? .5+.2*(p-.5) : .5));
+    const arc='a'+r+','+r+' 0 1 0 ';
+    return 'M'+round(x-r)+','+y+arc+2*r+',0'+arc+(-2*r)+',0Z';
+  }
+  const points=pen?penSamples(stroke.points):stroke.points;
+  const ring=getStroke(points.map(([x,y,p])=>[x*32,y*32,p]),{
     size:stroke.width*32, thinning:pen ? .2 : 0, simulatePressure:false,
     smoothing:pen ? .45 : .6, streamline:pen ? .24 : .4, last:true
   });
-  return 'M'+ring.map(([x,y])=>round(x/32)+','+round(y/32)).join(' ')+'Z';
+  return smoothRing(ring);
 }
 
 export function paint(stroke) {
@@ -145,8 +211,11 @@ export function input(api) {
     e.preventDefault(); e.stopPropagation();
     const batch=e.getCoalescedEvents?.() || [];
     samples+=batch.length;
-    for (const point of batch) sample(point);
-    sample(e);
+    // The parent event summarizes the batch. Adding both can introduce a
+    // short backwards segment if the browser rounds the parent coordinates.
+    if (batch.length) {
+      for (const point of batch) sample(point);
+    } else sample(e);
     if(!frame) frame=requestAnimationFrame(update);
   },{capture:true,passive:false});
   for (const name of ['pointerup','pointercancel','lostpointercapture']) document.addEventListener(name,finish,true);
