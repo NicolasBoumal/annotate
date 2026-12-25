@@ -1,5 +1,5 @@
 import './figure.js';
-import {columns, authoredBlocks, formerHeadings, fresh, validate, openStorage, read, save, download} from './storage.js';
+import {columns, authoredBlocks, formerHeadings, gridFigure, fresh, validate, openStorage, read, save, download} from './storage.js';
 import {input, svgNode, paint} from './ink.js';
 import {toolbar,keepPosition} from './toolbar.js';
 
@@ -111,6 +111,15 @@ function render(s,prev) {
   let paper=node.querySelector('.paper');
   if(!paper) {
     paper=svgNode('svg',{class:'paper',role:'img','aria-label':'Espace d’écriture quadrillé',preserveAspectRatio:'none'});
+    const figure=gridFigure(node);
+    if(figure) {
+      // Percentage margins, including margin-top, resolve against grid width.
+      // All four measurements therefore stay fixed when rows are added.
+      const {img,x,y,w,h,minRows}=figure;
+      const percent=n=>100*n/columns+'%';
+      Object.assign(img.style,{left:percent(x),marginTop:percent(y),width:percent(w),aspectRatio:w+' / '+h});
+      node.dataset.minRows=minRows;
+    }
     const controls=document.createElement('div');
     controls.className='space-controls';
     appendButton(controls,'Retirer quatre lignes vides','−',()=>resize(s.id,-4));
@@ -119,8 +128,8 @@ function render(s,prev) {
   }
   paper.setAttribute('viewBox','0 0 '+columns+' '+s.rows);
   paper.style.aspectRatio=columns+' / '+s.rows;
-  paper.style.backgroundSize=100/columns+'% '+100/s.rows+'%';
-  node.querySelector('button').disabled=s.rows<=4;
+  node.style.backgroundSize=100/columns+'% '+100/s.rows+'%';
+  node.querySelector('button').disabled=s.rows<=Math.max(4,Number(node.dataset.minRows || 0));
   if(prev?.strokes===s.strokes) return;
   if(prev && s.strokes.length===prev.strokes.length+1 && s.strokes.slice(0,-1).every((v,i)=>v===prev.strokes[i])) {
     paper.append(paint(s.strokes.at(-1)));
@@ -135,6 +144,10 @@ function render(s,prev) {
 function resize(id,amount) {
   if(ink.active()) return;
   const s=space(id), rows=Math.max(4,Math.min(10000,s.rows+amount));
+  if(rows<Number(byId(id).dataset.minRows || 0)) {
+    ui.message('Impossible de retirer ces lignes sans couper la figure.');
+    return;
+  }
   if(rows<s.rows && s.strokes.some(stroke=>stroke.points.some(p=>p[1]+stroke.width>rows))) {
     ui.message('Impossible de retirer ces lignes sans couper un trait.');
     return;

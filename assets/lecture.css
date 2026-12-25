@@ -79,7 +79,6 @@ h1 { margin:.12em 0; font-size:clamp(36px,4.9vw,62px); font-weight:normal; lette
 .green strong { color:#007355 }
 .highlight-blue { background:linear-gradient(transparent 48%,#91cdff99 48% 93%,transparent 93%) }
 .diagram { display:block; width:100%; max-width:950px; margin:0 auto }
-.diagram.increment { max-width:610px }
 .lecture .notes > :first-child { margin-top:0 }
 .lecture .notes > :last-child { margin-bottom:0 }
 .lecture .theorem-title strong { font-weight:inherit }
@@ -124,8 +123,13 @@ body[data-toolbar=left] {
 .slot button { display:none; position:absolute; z-index:2; width:38px; height:38px; font-size:25px; color:white; background:var(--blue); border:2px solid white; border-radius:50% }
 .inserting .slot button { display:block }
 .inserting .slot::before { content:""; width:100%; border-top:1px dashed #5685b8 }
-.writing-space { position:relative }
-.paper { display:block; width:100%; height:auto; overflow:hidden; background-image:linear-gradient(to right,#d4d4d4 1px,transparent 1px),linear-gradient(to bottom,#d4d4d4 1px,transparent 1px); box-shadow:inset -1px -1px #d4d4d4; color:var(--ink) }
+.writing-space { position:relative; background-image:linear-gradient(to right,#d4d4d4 1px,transparent 1px),linear-gradient(to bottom,#d4d4d4 1px,transparent 1px); box-shadow:inset -1px -1px #d4d4d4; color:var(--ink) }
+.writing-space > p { margin:0 }
+.writing-space img[data-grid-box] {
+  position:absolute; top:0; max-width:none; height:auto; pointer-events:none;
+  object-fit:contain; object-position:left top;
+}
+.paper { position:relative; display:block; width:100%; height:auto; overflow:hidden }
 .paper path,.lasso-loop,.laser { pointer-events:none }
 body[data-tool=lasso] .paper { cursor:crosshair }
 .lasso-loop { fill:#1684d512; stroke:#0869b8; stroke-width:1.75; stroke-dasharray:5 4; stroke-linejoin:round; vector-effect:non-scaling-stroke }
@@ -203,7 +207,7 @@ body[data-toolbar=left] .notice { left:calc(50% + var(--rail)/2); max-width:calc
   body[data-toolbar=left] .group svg { width:20px; height:20px }
 }
 @media(min-resolution:2dppx) {
-  .paper { background-image:linear-gradient(to right,#d4d4d4 .5px,transparent .5px),linear-gradient(to bottom,#d4d4d4 .5px,transparent .5px) }
+  .writing-space { background-image:linear-gradient(to right,#d4d4d4 .5px,transparent .5px),linear-gradient(to bottom,#d4d4d4 .5px,transparent .5px) }
 }
 
 @media print {

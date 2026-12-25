@@ -22,6 +22,18 @@ export function formerHeadings(root) {
   ].map(([id,next])=>[id,root.querySelector('#'+next)]).filter(([,target])=>target);
 }
 
+// A figure belongs to the chapter source. Only its ink is part of a backup.
+export function gridFigure(node) {
+  const img=node.querySelector('img[data-grid-box]');
+  if(!img) return null;
+  const box=img.dataset.gridBox.trim().split(/\s+/).map(Number);
+  const [x,y,w,h]=box;
+  if(box.length!==4 || !box.every(Number.isFinite) || x<0 || y<0 || w<=0 || h<=0 ||
+      x+w>columns || y+h>Number(node.getAttribute('rows') || 10))
+    throw Error('Cadre de figure invalide : '+node.id);
+  return {img,x,y,w,h,minRows:Math.ceil(y+h)};
+}
+
 export function fresh(root) {
   const spaces = [];
   const ids = new Set();
@@ -74,8 +86,15 @@ export function validate(data, root) {
     }
   }
   if(data.authored.some(id=>!seen.has(id) || !template.authored.includes(id))) fail();
+  // A grid saved before a figure was added may be too short. Extend it
+  // downwards without changing any saved coordinates.
+  const spaces=data.spaces.map(s=>{
+    if(s.after!==undefined) return s;
+    const figure=gridFigure(root.querySelector('#'+CSS.escape(s.id)));
+    return figure && s.rows<figure.minRows ? {...s,rows:figure.minRows} : s;
+  });
   // Adding a new authored space to a later build should keep existing work.
-  return {...template,spaces:[...data.spaces,...template.spaces.filter(s=>required.has(s.id))]};
+  return {...template,spaces:[...spaces,...template.spaces.filter(s=>required.has(s.id))]};
 }
 
 export function openStorage() {

@@ -33,6 +33,59 @@ test('chapter statements, references, formulas, figures and instructor notes',as
   }
 });
 
+test('the first fundamental theorem figure stays under the ink in grid coordinates',async({page,context,browserName},info)=>{
+  await page.goto('/?mouse=1');
+  const grid=page.locator('#preuve-premier-tfa');
+  const paper=grid.locator('.paper');
+  const figure=grid.locator('img');
+  const ink=paper.locator('path');
+  await expect(figure).toBeVisible();
+  await paper.evaluate(el=>el.scrollIntoView({block:'center'}));
+  await grid.screenshot({path:'test-results/'+info.project.name+'-figure.png'});
+  const bounds=await figure.boundingBox();
+  await page.mouse.click(bounds.x+bounds.width/2,bounds.y+bounds.height/2);
+  await expect(ink).toHaveCount(1);
+
+  async function aligned() {
+    const [image,mark,area]=await Promise.all([figure.boundingBox(),ink.boundingBox(),paper.boundingBox()]);
+    const unit=area.width/44;
+    expect((image.x-area.x)/unit).toBeCloseTo(1,1);
+    expect((image.y-area.y)/unit).toBeCloseTo(1,1);
+    expect(image.width/unit).toBeCloseTo(22,1);
+    expect(image.height/unit).toBeCloseTo(12,1);
+    expect(Math.abs(mark.x+mark.width/2-image.x-image.width/2)).toBeLessThan(2);
+    expect(Math.abs(mark.y+mark.height/2-image.y-image.height/2)).toBeLessThan(2);
+  }
+  await aligned();
+  if(browserName==='chromium') {
+    const session=await context.newCDPSession(page);
+    await session.send('Emulation.setPageScaleFactor',{pageScaleFactor:2});
+    await expect.poll(()=>page.evaluate(()=>visualViewport.scale)).toBe(2);
+    await aligned();
+    await session.send('Emulation.setPageScaleFactor',{pageScaleFactor:1});
+  }
+  await page.setViewportSize({width:768,height:1024});
+  await grid.locator('button').last().click();
+  await expect(paper).toHaveAttribute('viewBox','0 0 44 26');
+  await aligned();
+  const shorter=grid.locator('button').first();
+  for(let i=0;i<4;i++) await shorter.click();
+  await expect(paper).toHaveAttribute('viewBox','0 0 44 14');
+  await aligned();
+  await expect(page.locator('#save-status')).toHaveText('Enregistré sur cet appareil');
+  await page.reload();
+  await expect(ink).toHaveCount(1);
+  await aligned();
+  await page.click('#eraser');
+  await paper.evaluate(el=>el.scrollIntoView({block:'center'}));
+  const rect=await figure.boundingBox();
+  await page.mouse.click(rect.x+rect.width/2,rect.y+rect.height/2);
+  await expect(ink).toHaveCount(0);
+  await expect(figure).toBeVisible();
+  await page.click('#undo');
+  await aligned();
+});
+
 test('native Quarto statements anchor new grids, with independent offline chapter and demo',async({page,context})=>{
   await page.goto('/');
   await expect(page.locator('#offline')).toContainText('disponible hors connexion');
@@ -60,6 +113,10 @@ test('old grids survive the removal of the course divider and heading anchors',a
     const data=fresh(document.querySelector('#chapitre6'));
     const index=data.spaces.findIndex(s=>s.id==='preuve-modification');
     const stroke={tool:'pen',color:'#03468F',width:.105,points:[[3,3,.5,0]]};
+    // This grid was shortened before the chapter included a figure here.
+    const short=data.spaces.find(s=>s.id==='preuve-premier-tfa');
+    short.rows=6;
+    short.strokes.push(stroke);
     data.spaces.splice(index+1,0,{id:'live-'+'a'.repeat(32),after:'cours-23',rows:8,strokes:[stroke]});
     for(const [i,after] of ['proprietes-integrale','integration-morceaux','integration-derivation'].entries()) {
       data.spaces.push({id:'live-'+String(i).repeat(32),after,rows:8,strokes:[stroke]});
@@ -72,6 +129,11 @@ test('old grids survive the removal of the course divider and heading anchors',a
   await expect(page.locator('.live + .slot + .notes + #prp-encadrement-integrale')).toHaveCount(1);
   await expect(page.locator('#save-status')).toHaveText('Enregistré sur cet appareil');
   await page.reload();
+  const restored=page.locator('#preuve-premier-tfa');
+  await expect(restored.locator('.paper')).toHaveAttribute('viewBox','0 0 44 13');
+  await expect(restored.locator('img')).toBeVisible();
+  await expect(restored.locator('.paper path')).toHaveCount(1);
+  await expect(restored.locator('button').first()).toBeDisabled();
   for(const id of ['prp-linearite-integrale','def-continue-par-morceaux','def-primitive']) {
     await expect(page.locator('.live:has(+ .slot + #'+id+') .paper path')).toHaveCount(1);
   }

@@ -719,8 +719,6 @@ En particulier, [si $f$ est continue, alors $g$ est une primitive de $f$]{.highl
 ::: {#remarque-sans-primitive .block}
 **Remarque.**
 Une fonction peut être intégrable sans avoir de primitive. [Elle doit être discontinue; penser à la fonction échelon. Ce sera l'objet d'un exercice: `_fonction_echelon_integrabilite_primitive`.]{.notes}
-
-![](assets/figures/theoreme-fondamental.svg){.diagram .increment fig-alt="Accroissement de la fonction intégrale entre x₀ et x."}
 :::
 
 ::: {.notes}
@@ -770,6 +768,7 @@ Si $f$ est continue sur tout $[a, b]$, on obtient $g' = f$ sur $[a, b]$, donc $g
 :::
 
 ::: {#preuve-premier-tfa .writing-space rows="22"}
+![](assets/figures/theoreme-fondamental.svg){.diagram data-grid-box="1 1 22 12" fig-alt="Accroissement de la fonction intégrale entre x₀ et x."}
 :::
 
 ::: {.notes}

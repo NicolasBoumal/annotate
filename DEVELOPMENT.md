@@ -1,6 +1,6 @@
 # Annotate development notes
 
-Last reviewed 2026-12-24. See the [README](README.md) for running, teaching with and publishing the demo. This file records the design choices behind it and what remains unsettled.
+Last reviewed 2026-12-25. See the [README](README.md) for running, teaching with and publishing the demo. This file records the design choices behind it and what remains unsettled.
 
 ## Vision
 
@@ -22,6 +22,7 @@ The benchmark is the feel of writing in Goodnotes with an Apple Pencil. Test sma
 | Default to a vertical toolbar on the left. Offer the horizontal top layout under **•••** and remember the choice locally across lectures. | This leaves more vertical room for proofs. The left toolbar uses two columns on short screens. Switching placement preserves the reading position and active tool. |
 | Allow both prepared grids in Markdown and spontaneous grids between blocks. Show insertion handles only in insertion mode. Preserve the reading position during layout changes. | The lecturer can make room for an unexpected explanation without permanent controls between paragraphs or a distracting jump. |
 | Match the course grid and familiar pen and highlighter palettes. Draw the grid in CSS, independently of the ink. Only remove empty rows. | Writing stays aligned as the view changes. Shortening a grid cannot hide or discard handwriting. |
+| Place static figures between the grid and the ink. The first fundamental theorem uses the left half of its proof grid. | The figure shares the 44-column coordinate system with strokes. It stays fixed when adding rows, erasing or moving ink. Short older grids expand to fit the figure on restore. |
 | Erase whole strokes. A freehand lasso selects an entire stroke on even a small overlap. Keep moves within the original grid. | A fraction bar or letter moves as a unit. Dragging stops the group together at the edge. A tap offers deletion and separate pen and highlighter colors. Each edit takes one undo. |
 | Use a temporary laser across the viewport. Pen and highlighter automatically point outside grids, except over interactive controls. Explicit laser mode can point over figures and grids. | A lecturer can point at a formula and still operate a slider. Laser trails never enter the saved work. |
 | Work offline after the first successful cache and keep portable JSON export and import. | A network outage should not interrupt class. A backup saved off the device and the corresponding lecture source are needed to recover from device loss or cleared browser data. |
@@ -37,6 +38,7 @@ The benchmark is the feel of writing in Goodnotes with an Apple Pencil. Test sma
 
 ## Deferred work
 
+- **Other content under ink.** Explore how to keep annotations aligned when text reflows or a figure is interactive. The current implementation supports a single static image per prepared grid.
 - **Public and staff builds.** Today the public HTML includes instructor notes, hidden by default. Anyone can reveal them or read the page source. If the project moves to GitLab, plan for two builds from the same private source. The public build should strip both inline and block `.notes` entirely and exclude any source files or other published artifacts that contain them. The staff build should restrict access to staff and retain the current toggle, with notes hidden by default.
 
 - **Print layout.** Browser printing already hides the toolbar and reclaims its space in either position. A dedicated print layout is deferred.
@@ -53,6 +55,7 @@ The benchmark is the feel of writing in Goodnotes with an Apple Pencil. Test sma
 | Handwriting initially looked jagged. The lecturer reported a marked improvement after smoothing. | Compare small loops, dots, corners and subscripts in Safari and Chrome. Check that the stroke looks the same during writing, after lift and after reload. |
 | A fast continuous stroke sometimes looked pinched at intervals, although the eraser treated it as one stroke. | Speed-dependent pressure smoothing and curve interpolation are in place. Confirm the result on the iPad with fast sweeps and slow pressure changes. |
 | Pinch gestures sometimes exit fullscreen in both Safari and Chrome on iPad. | The toolbar follows the visible viewport independently of fullscreen. Check whether ordinary browser mode suffices during a lecture. |
+| Automated tests check figure alignment after resizing and reloading, with zoom emulation in Chrome. | On the iPad, mark the blue point in the first fundamental theorem figure, pinch to zoom, rotate and add rows. Check that the mark stays on the point. |
 | Lasso behavior has automated coverage. Physical Pencil feel is still unverified. | Try grazing a highlight, moving a formula near a grid edge, tapping for colors and scrolling with a finger while selected. Check palm rejection and latency while zoomed. |
 
 Before relying on a new build in class, test an offline reload and restore a recent backup in a separate browser. See the [teaching and recovery instructions](README.md#keep-the-handwriting).

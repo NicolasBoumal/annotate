@@ -87,6 +87,18 @@ Commencer par un dessin.
 :::::
 ```
 
+### Write over a figure
+
+Place a static image inside a prepared writing space. The four numbers in `data-grid-box` give the left offset, top offset, width and height in grid squares. This example leaves one square above and to the left of the figure and uses half the grid width.
+
+```markdown
+::: {#preuve-premier-tfa .writing-space rows="22"}
+![](assets/figures/theoreme-fondamental.svg){.diagram data-grid-box="1 1 22 12" fig-alt="Accroissement de la fonction intégrale entre x₀ et x."}
+:::
+```
+
+The image fits inside the box with its proportions preserved, aligned to the top left. Keep the box within the 44 columns and the initial row count. The pen and highlighter draw over the image. The eraser and lasso affect only ink. Keep the same figure and box when reusing saved strokes, as the chapter supplies the image and the backup stores the handwriting.
+
 ### Choosing stable IDs
 
 **Keep each ID attached to the same material across revisions.** Choose a descriptive name such as `#question-raffinement`. Keep it even if you reword the question, move it or change its number. Avoid names based on paragraph text, slide numbers or position. Never reuse an old ID for unrelated material, since saved handwriting would follow it.
